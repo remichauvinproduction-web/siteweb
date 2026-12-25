@@ -382,13 +382,13 @@ renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.45;
+renderer.toneMappingExposure=1.6;
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x050505);
 scene.fog=new THREE.Fog(0x0d0b08,22,55);
 const camera=new THREE.PerspectiveCamera(62,1,0.1,120);
 
-const W=10,H=5.6,Z0=6,L=Z0-cursor+2;
+const W=8.4,H=5.2,Z0=6,L=Z0-cursor+2;
 
 function procTexture(kind){
   const cv=document.createElement('canvas');cv.width=cv.height=512;
@@ -431,9 +431,9 @@ const marblePBR=pbr('marble',3,40),plasterPBR=pbr('plaster',24,2),woodPBR=pbr('w
 const marbleTex=procTexture('marble');marbleTex.repeat.set(4,26);
 const woodTex=procTexture('wood');woodTex.repeat.set(3,1);
 const wallTex=procTexture('wall');wallTex.repeat.set(18,2);
-const wallMat=new THREE.MeshStandardMaterial({...plasterPBR,color:0xd8c9a8,roughness:.94,normalScale:new THREE.Vector2(.6,.6)});
-const panelMat=new THREE.MeshStandardMaterial({...plasterPBR,color:0xbfae8d,roughness:.9,normalScale:new THREE.Vector2(.5,.5)});
-const floorMat=new THREE.MeshStandardMaterial({...marblePBR,color:0x9a8f7a,roughness:.35,metalness:.25,normalScale:new THREE.Vector2(.35,.35)});
+const wallMat=new THREE.MeshStandardMaterial({...plasterPBR,color:0xffffff,roughness:.94,normalScale:new THREE.Vector2(.6,.6)});
+const panelMat=new THREE.MeshStandardMaterial({...plasterPBR,color:0xe8dcc0,roughness:.9,normalScale:new THREE.Vector2(.5,.5)});
+const floorMat=new THREE.MeshStandardMaterial({...marblePBR,color:0xd8cdb4,roughness:.35,metalness:.25,normalScale:new THREE.Vector2(.35,.35)});
 const goldMat=new THREE.MeshStandardMaterial({color:0xc9a45c,roughness:.28,metalness:.95,emissive:0x1c1206});
 const darkWood=new THREE.MeshStandardMaterial({...woodPBR,color:0x9a7c58,roughness:.55,normalScale:new THREE.Vector2(.5,.5)});
 function plane(w,h,mat){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.receiveShadow=true;return m;}
@@ -448,7 +448,7 @@ const left=plane(L,H,wallMat);left.rotation.y=Math.PI/2;left.position.set(-W/2,H
 const right=plane(L,H,wallMat);right.rotation.y=-Math.PI/2;right.position.set(W/2,H/2,-L/2+Z0);scene.add(right);
 const end=plane(W,H,panelMat);end.position.set(0,H/2,-L+Z0);scene.add(end);
 const start=plane(W,H,wallMat);start.rotation.y=Math.PI;start.position.set(0,H/2,Z0);scene.add(start);
-scene.add(new THREE.AmbientLight(0x9a8663,1.25));
+scene.add(new THREE.AmbientLight(0xbfae8d,1.5));
 scene.add(new THREE.HemisphereLight(0xcbb98f,0x2a2118,.85));
 
 // panneaux muraux, plinthes, corniches, colonnes, poutres
@@ -512,7 +512,7 @@ pieces.forEach((p,i)=>{
   loader.load('assets/galerie/'+p.file,tex=>{
     tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
     const ar=tex.image.width/tex.image.height;
-    const h=ar>=1?2.0:2.8, w=h*ar;
+    const h=ar>=1?2.3:3.1, w=h*ar;
     const frame=new THREE.Mesh(new THREE.BoxGeometry(w+.3,h+.3,.12),
       new THREE.MeshStandardMaterial({color:0x191309,roughness:.35,metalness:.55}));
     frame.castShadow=true;g.add(frame);
@@ -524,12 +524,6 @@ pieces.forEach((p,i)=>{
     const art=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
       new THREE.MeshBasicMaterial({map:tex}));
     art.position.z=.085;art.userData={z,side};g.add(art);artMeshes.push(art);
-    const halo=new THREE.Mesh(new THREE.PlaneGeometry(w+1.5,h+1.5),
-      new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:.13,depthWrite:false}));
-    halo.position.z=-.09;g.add(halo);
-    const glass=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
-      new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.07,roughness:.05,metalness:0,clearcoat:1}));
-    glass.position.z=.095;g.add(glass);
     // plaque dorée sous le tableau
     const plaque3d=new THREE.Mesh(new THREE.BoxGeometry(.85,.24,.03),goldMat);
     plaque3d.position.set(0,-h/2-.42,.05);g.add(plaque3d);
@@ -541,9 +535,7 @@ pieces.forEach((p,i)=>{
       const arm=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.45,8),goldMat);
       arm.rotation.x=Math.PI/2.4;arm.position.set(dx*Math.min(w,1.8)/2,h/2+.34,.2);g.add(arm);
     }
-    const cone=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,h)*.72,h+1.1,32,1,true),
-      new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:.09,side:THREE.DoubleSide,depthWrite:false}));
-    cone.position.set(0,0,.28);cone.rotation.x=.1;g.add(cone);
+    const cone={material:{opacity:0}};
     const spot=new THREE.SpotLight(0xffe3b0,2.6,13,.68,.5,1.1);
     spot.position.set(0,h/2+.55,.65);
     spot.target.position.set(0,-.1,0);
