@@ -9,25 +9,32 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#050505;color:#f2ead9;font-family:Georgia,serif}
 #c{position:fixed;inset:0;display:block;touch-action:none}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.75) 100%)}
 #hud{position:fixed;top:0;left:0;right:0;text-align:center;padding:18px 16px 0;pointer-events:none;text-shadow:0 2px 12px #000}
 #hud .k{letter-spacing:5px;text-transform:uppercase;font-size:11px;color:#c9a45c;font-family:Helvetica,Arial,sans-serif}
 #hud h1{margin:6px 0 2px;font-weight:400;font-size:clamp(26px,5vw,42px)}
 #hud p{margin:0;color:#b8ae97;font-style:italic;font-size:14px}
-#plaque{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:rgba(10,9,7,.82);border:1px solid #3a3120;padding:10px 26px;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none;max-width:92vw}
+#plaque{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:rgba(10,9,7,.85);border:1px solid #3a3120;padding:10px 26px;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none;max-width:92vw}
 #plaque b{display:block;font-weight:400;font-size:20px}
 #plaque span{color:#b8ae97;font-style:italic;font-size:13px}
-#controls{position:fixed;bottom:22px;left:0;right:0;display:flex;justify-content:center;gap:12px}
-#controls button{background:rgba(16,14,10,.85);color:#f2ead9;border:1px solid #4a3f27;border-radius:999px;padding:13px 24px;font-size:16px;font-family:Georgia,serif;cursor:pointer}
-#controls button:active{background:#c9a45c;color:#111}
-#hint{position:fixed;bottom:76px;left:0;right:0;text-align:center;color:#8f8672;font-size:13px;font-style:italic;pointer-events:none;text-shadow:0 1px 8px #000}
+#controls{position:fixed;bottom:22px;left:0;right:0;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:0 10px}
+#controls button{background:rgba(16,14,10,.88);color:#f2ead9;border:1px solid #4a3f27;border-radius:999px;padding:13px 22px;font-size:15px;font-family:Georgia,serif;cursor:pointer}
+#controls button:active,#controls button.on{background:#c9a45c;color:#111}
+#hint{position:fixed;bottom:80px;left:0;right:0;text-align:center;color:#8f8672;font-size:13px;font-style:italic;pointer-events:none;text-shadow:0 1px 8px #000}
+#loader{position:fixed;inset:0;background:#050505;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .8s;z-index:5}
+#loader .k{letter-spacing:5px;text-transform:uppercase;font-size:11px;color:#c9a45c;font-family:Helvetica,Arial,sans-serif}
+#loader h1{margin:0;font-weight:400;font-size:40px}
+#loader p{color:#b8ae97;font-style:italic;margin:0}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="vignette"></div>
 <div id="hud"><div class="k">Rémi Production</div><h1>La Galerie</h1><p>Des photographies, éclairées comme des tableaux dans le noir.</p></div>
 <div id="plaque"><b id="pt"></b><span id="ps"></span></div>
-<div id="hint">Glissez pour regarder · boutons ou molette pour avancer</div>
-<div id="controls"><button id="back">← Reculer</button><button id="fwd">Avancer →</button></div>
+<div id="hint">Glissez pour regarder · touchez un tableau pour vous en approcher</div>
+<div id="controls"><button id="back">← Reculer</button><button id="tour">▶ Visite guidée</button><button id="fwd">Avancer →</button></div>
+<div id="loader"><div class="k">Rémi Production</div><h1>La Galerie</h1><p>On allume les lampes…</p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const pieces=[
@@ -36,82 +43,175 @@ const pieces=[
  ["flamant.jpg","Le flamant","Portrait dans l'ombre"],
  ["oies-lac.jpg","Heure dorée","Oies et canards au bord du lac"],
  ["oie-sentinelle.jpg","La sentinelle","Contre-jour sur l'eau"],
- ["cavaliere.jpg","Complicité","Cavalière et son cheval"],
- ["podium.jpg","Lumière de scène","Défilé, sourire sous les projecteurs"],
  ["marguerite.jpg","Printemps","Marguerite dans la prairie"]
 ];
 const canvas=document.getElementById('c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x050505);
-scene.fog=new THREE.Fog(0x050505,14,34);
-const camera=new THREE.PerspectiveCamera(62,1,0.1,100);
+scene.fog=new THREE.Fog(0x050505,16,40);
+const camera=new THREE.PerspectiveCamera(62,1,0.1,120);
 
-const W=9,H=5.2,L=44; // largeur, hauteur, longueur de la salle
-const wallMat=new THREE.MeshStandardMaterial({color:0x14120e,roughness:.95});
-const floorMat=new THREE.MeshStandardMaterial({color:0x0b0a08,roughness:.25,metalness:.35});
+const W=10,H=5.6,L=40,Z0=6;
+const wallMat=new THREE.MeshStandardMaterial({color:0x161310,roughness:.95});
+const panelMat=new THREE.MeshStandardMaterial({color:0x1d1913,roughness:.9});
+const floorMat=new THREE.MeshStandardMaterial({color:0x0c0b09,roughness:.18,metalness:.45});
+const goldMat=new THREE.MeshStandardMaterial({color:0xc9a45c,roughness:.3,metalness:.85,emissive:0x2a1e08});
+const darkWood=new THREE.MeshStandardMaterial({color:0x241a10,roughness:.6});
 function plane(w,h,mat){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.receiveShadow=true;return m;}
-const floor=plane(W,L,floorMat);floor.rotation.x=-Math.PI/2;floor.position.set(0,0,-L/2+6);scene.add(floor);
-const ceil=plane(W,L,wallMat);ceil.rotation.x=Math.PI/2;ceil.position.set(0,H,-L/2+6);scene.add(ceil);
-const left=plane(L,H,wallMat);left.rotation.y=Math.PI/2;left.position.set(-W/2,H/2,-L/2+6);scene.add(left);
-const right=plane(L,H,wallMat);right.rotation.y=-Math.PI/2;right.position.set(W/2,H/2,-L/2+6);scene.add(right);
-const end=plane(W,H,wallMat);end.position.set(0,H/2,-L+6);scene.add(end);
-const start=plane(W,H,wallMat);start.rotation.y=Math.PI;start.position.set(0,H/2,6);scene.add(start);
-scene.add(new THREE.AmbientLight(0x40382a,.55));
+function box(w,h,d,mat,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;}
 
+const floor=plane(W,L,floorMat);floor.rotation.x=-Math.PI/2;floor.position.set(0,0,-L/2+Z0);scene.add(floor);
+// tapis rouge central
+const carpet=plane(2.6,L-4,new THREE.MeshStandardMaterial({color:0x4a0f14,roughness:1}));
+carpet.rotation.x=-Math.PI/2;carpet.position.set(0,.012,-L/2+Z0);scene.add(carpet);
+const ceil=plane(W,L,wallMat);ceil.rotation.x=Math.PI/2;ceil.position.set(0,H,-L/2+Z0);scene.add(ceil);
+const left=plane(L,H,wallMat);left.rotation.y=Math.PI/2;left.position.set(-W/2,H/2,-L/2+Z0);scene.add(left);
+const right=plane(L,H,wallMat);right.rotation.y=-Math.PI/2;right.position.set(W/2,H/2,-L/2+Z0);scene.add(right);
+const end=plane(W,H,panelMat);end.position.set(0,H/2,-L+Z0);scene.add(end);
+const start=plane(W,H,wallMat);start.rotation.y=Math.PI;start.position.set(0,H/2,Z0);scene.add(start);
+scene.add(new THREE.AmbientLight(0x453a28,.6));
+
+// panneaux muraux, plinthes, corniches, colonnes, poutres
+for(const side of[-1,1]){
+  box(.08,.28,L,darkWood,side*(W/2-.04),.14,-L/2+Z0);
+  box(.1,.16,L,goldMat,side*(W/2-.05),H-.35,-L/2+Z0);
+  for(let i=0;i<5;i++){
+    const z=2-i*9;
+    const p=plane(6.4,3.9,panelMat);
+    p.rotation.y=side<0?Math.PI/2:-Math.PI/2;
+    p.position.set(side*(W/2-.03),2.55,z-2.5);scene.add(p);
+    const col=new THREE.Mesh(new THREE.CylinderGeometry(.3,.36,H,20),
+      new THREE.MeshStandardMaterial({color:0x211c15,roughness:.55,metalness:.2}));
+    col.position.set(side*(W/2-.55),H/2,z+2);col.castShadow=true;col.receiveShadow=true;scene.add(col);
+    box(.85,.22,.85,goldMat,side*(W/2-.55),H-.11,z+2);
+    box(.85,.22,.85,darkWood,side*(W/2-.55),.11,z+2);
+  }
+}
+for(let i=0;i<6;i++)box(W,.22,.3,darkWood,0,H-.11,4-i*7.5);
+// bancs au centre
+for(const z of[-6.5,-15.5,-24.5]){
+  box(2.4,.14,.75,darkWood,0,.52,z);
+  box(2.1,.08,.6,new THREE.MeshStandardMaterial({color:0x3a0d12,roughness:.9}),0,.63,z);
+  for(const dx of[-1,1])box(.12,.46,.6,goldMat,dx,.23,z);
+}
+// lustres suspendus
+const chandeliers=[];
+for(const z of[-2,-11,-20,-29]){
+  const g=new THREE.Group();
+  const rod=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,1.1,8),goldMat);
+  rod.position.y=-.55;g.add(rod);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.75,.045,10,40),goldMat);
+  ring.rotation.x=Math.PI/2;ring.position.y=-1.1;g.add(ring);
+  for(let i=0;i<8;i++){
+    const a=i/8*Math.PI*2;
+    const bulb=new THREE.Mesh(new THREE.SphereGeometry(.07,12,12),
+      new THREE.MeshBasicMaterial({color:0xffe2ae}));
+    bulb.position.set(Math.cos(a)*.75,-.98,Math.sin(a)*.75);g.add(bulb);
+  }
+  const pl=new THREE.PointLight(0xffd9a0,.75,13,1.6);
+  pl.position.y=-1.05;g.add(pl);
+  g.position.set(0,H,z);scene.add(g);
+  chandeliers.push({g,pl,seed:Math.random()*100});
+}
+// poussière dans la lumière
+const dustGeo=new THREE.BufferGeometry();
+const dustPos=[];
+for(let i=0;i<900;i++)dustPos.push((Math.random()-.5)*(W-1),Math.random()*H,Z0-Math.random()*L);
+dustGeo.setAttribute('position',new THREE.Float32BufferAttribute(dustPos,3));
+const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xffe0b0,size:.022,transparent:true,opacity:.55}));
+scene.add(dust);
+
+// tableaux
 const loader=new THREE.TextureLoader();
-const lamps=[];
-const frameMat=new THREE.MeshStandardMaterial({color:0x1c1710,roughness:.4,metalness:.5});
-const goldMat=new THREE.MeshStandardMaterial({color:0xc9a45c,roughness:.3,metalness:.8,emissive:0x33240a});
-
+const lamps=[],artMeshes=[];
+let loaded=0;
 pieces.forEach((p,i)=>{
-  const side=i%2===0?-1:1;               // alterner gauche / droite
-  const z=-2-Math.floor(i/2)*9;          // 4 tableaux par mur
+  const side=i%2===0?-1:1;
+  const z=-2.5-Math.floor(i/2)*9;
   const g=new THREE.Group();
   loader.load('assets/galerie/'+p[0],tex=>{
+    tex.anisotropy=8;
     const ar=tex.image.width/tex.image.height;
-    const h=ar>=1?1.9:2.6, w=h*ar;
-    const frame=new THREE.Mesh(new THREE.BoxGeometry(w+.22,h+.22,.09),frameMat);
+    const h=ar>=1?2.0:2.8, w=h*ar;
+    const frame=new THREE.Mesh(new THREE.BoxGeometry(w+.3,h+.3,.12),
+      new THREE.MeshStandardMaterial({color:0x191309,roughness:.35,metalness:.55}));
     frame.castShadow=true;g.add(frame);
-    const trim=new THREE.Mesh(new THREE.BoxGeometry(w+.07,h+.07,.1),goldMat);g.add(trim);
-    const art=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:tex,roughness:.85}));
-    art.position.z=.06;g.add(art);
-    // lampe au-dessus du cadre
-    const bar=new THREE.Mesh(new THREE.BoxGeometry(Math.min(w,1.6),.05,.05),
+    const trim=new THREE.Mesh(new THREE.BoxGeometry(w+.1,h+.1,.13),goldMat);g.add(trim);
+    const mat2=new THREE.Mesh(new THREE.PlaneGeometry(w+.04,h+.04),
+      new THREE.MeshStandardMaterial({color:0xf3ecdc,roughness:.9}));
+    mat2.position.z=.07;g.add(mat2);
+    const art=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+      new THREE.MeshStandardMaterial({map:tex,roughness:.8}));
+    art.position.z=.085;art.userData={z,side};g.add(art);artMeshes.push(art);
+    // plaque dorée sous le tableau
+    const plaque3d=new THREE.Mesh(new THREE.BoxGeometry(.85,.24,.03),goldMat);
+    plaque3d.position.set(0,-h/2-.42,.05);g.add(plaque3d);
+    // barre de lampe + cône de lumière visible
+    const bar=new THREE.Mesh(new THREE.BoxGeometry(Math.min(w,1.8),.055,.055),
       new THREE.MeshBasicMaterial({color:0xffd98a}));
-    bar.position.set(0,h/2+.42,.34);g.add(bar);
-    const spot=new THREE.SpotLight(0xffd9a0,1.7,11,.62,.55,1.2);
-    spot.position.set(0,h/2+.5,.55);
-    spot.target.position.set(0,0,0);
-    spot.castShadow=true;
+    bar.position.set(0,h/2+.48,.42);g.add(bar);
+    for(const dx of[-1,1]){
+      const arm=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.45,8),goldMat);
+      arm.rotation.x=Math.PI/2.4;arm.position.set(dx*Math.min(w,1.8)/2,h/2+.34,.2);g.add(arm);
+    }
+    const cone=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,h)*.72,h+1.1,32,1,true),
+      new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:.055,side:THREE.DoubleSide,depthWrite:false}));
+    cone.position.set(0,0,.28);cone.rotation.x=.1;g.add(cone);
+    const spot=new THREE.SpotLight(0xffd9a0,1.85,12,.66,.55,1.15);
+    spot.position.set(0,h/2+.55,.65);
+    spot.target.position.set(0,-.1,0);
+    spot.castShadow=true;spot.shadow.mapSize.set(1024,1024);
     g.add(spot);g.add(spot.target);
-    lamps.push({spot,bar,base:1.7,seed:Math.random()*100});
+    lamps.push({spot,bar,cone,base:1.85,seed:Math.random()*100});
+    if(++loaded===pieces.length){
+      const l=document.getElementById('loader');
+      l.style.opacity=0;setTimeout(()=>l.remove(),850);
+    }
   });
-  g.position.set(side*(W/2-.12),2.55,z);
+  g.position.set(side*(W/2-.14),2.6,z);
   g.rotation.y=side<0?Math.PI/2:-Math.PI/2;
   scene.add(g);
 });
 
-// déplacement : z caméra + regard (yaw/pitch au glisser)
-let camZ=4.5,yaw=0,pitch=0,targetZ=4.5,keys={};
+// navigation
+let camZ=4.6,yaw=0,pitch=0,targetZ=4.6,targetYaw=null,keys={},tour=false,tourT=0;
 const plaque=document.getElementById('plaque'),pt=document.getElementById('pt'),ps=document.getElementById('ps');
-function clampZ(){targetZ=Math.max(-L+9,Math.min(4.8,targetZ));}
-document.getElementById('fwd').onclick=()=>{targetZ-=4.5;clampZ();};
-document.getElementById('back').onclick=()=>{targetZ+=4.5;clampZ();};
-addEventListener('wheel',e=>{targetZ+=Math.sign(e.deltaY)*2.2;clampZ();});
+function clampZ(){targetZ=Math.max(-L+Z0+4.5,Math.min(4.9,targetZ));}
+function stopTour(){tour=false;document.getElementById('tour').classList.remove('on');document.getElementById('tour').textContent='▶ Visite guidée';}
+document.getElementById('fwd').onclick=()=>{stopTour();targetZ-=4.5;clampZ();};
+document.getElementById('back').onclick=()=>{stopTour();targetZ+=4.5;clampZ();};
+document.getElementById('tour').onclick=e=>{
+  tour=!tour;tourT=0;
+  e.target.classList.toggle('on',tour);
+  e.target.textContent=tour?'⏸ Arrêter la visite':'▶ Visite guidée';
+};
+addEventListener('wheel',e=>{stopTour();targetZ+=Math.sign(e.deltaY)*2.2;clampZ();});
 addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-let drag=null;
-canvas.addEventListener('pointerdown',e=>drag={x:e.clientX,y:e.clientY});
-addEventListener('pointerup',()=>drag=null);
+let drag=null,moved=0;
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};moved=0;});
+addEventListener('pointerup',e=>{
+  if(drag&&moved<6){ // toucher un tableau : s'en approcher
+    const mouse=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
+    const ray=new THREE.Raycaster();ray.setFromCamera(mouse,camera);
+    const hit=ray.intersectObjects(artMeshes)[0];
+    if(hit){stopTour();targetZ=hit.object.userData.z;clampZ();
+      targetYaw=hit.object.userData.side<0?Math.PI/2.6:-Math.PI/2.6;}
+  }
+  drag=null;
+});
 addEventListener('pointermove',e=>{
   if(!drag)return;
+  moved+=Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y);
   yaw-=(e.clientX-drag.x)*.0032;
   pitch-=(e.clientY-drag.y)*.0026;
-  yaw=Math.max(-1.25,Math.min(1.25,yaw));
-  pitch=Math.max(-.45,Math.min(.45,pitch));
+  yaw=Math.max(-1.35,Math.min(1.35,yaw));
+  pitch=Math.max(-.5,Math.min(.5,pitch));
+  targetYaw=null;stopTour();
   drag={x:e.clientX,y:e.clientY};
 });
 function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
@@ -120,29 +220,46 @@ addEventListener('resize',resize);resize();
 const clock=new THREE.Clock();
 function tick(){
   requestAnimationFrame(tick);
-  const t=clock.getElapsedTime();
-  if(keys['arrowup']||keys['z']||keys['w']){targetZ-=.09;clampZ();}
-  if(keys['arrowdown']||keys['s']){targetZ+=.09;clampZ();}
-  if(keys['arrowleft']||keys['q']||keys['a'])yaw=Math.min(1.25,yaw+.02);
-  if(keys['arrowright']||keys['d'])yaw=Math.max(-1.25,yaw-.02);
-  camZ+=(targetZ-camZ)*.055;
-  camera.position.set(0,1.75,camZ);
+  const t=clock.getElapsedTime(),dt=Math.min(clock.getDelta(),.05);
+  if(keys['arrowup']||keys['z']||keys['w']){stopTour();targetZ-=.09;clampZ();}
+  if(keys['arrowdown']||keys['s']){stopTour();targetZ+=.09;clampZ();}
+  if(keys['arrowleft']||keys['q']||keys['a'])yaw=Math.min(1.35,yaw+.02);
+  if(keys['arrowright']||keys['d'])yaw=Math.max(-1.35,yaw-.02);
+  if(tour){
+    tourT+=dt;
+    const seg=7,idx=Math.floor(tourT/seg)%(pieces.length+1),local=(tourT%seg)/seg;
+    if(idx<pieces.length){
+      const side=idx%2===0?-1:1;
+      targetZ=-2.5-Math.floor(idx/2)*9;
+      targetYaw=local<.35?0:(side<0?Math.PI/2.7:-Math.PI/2.7);
+    }else{targetZ=4.6;targetYaw=0;}
+    clampZ();
+  }
+  camZ+=(targetZ-camZ)*.045;
+  if(targetYaw!==null)yaw+=(targetYaw-yaw)*.04;
+  camera.position.set(0,1.78+Math.sin(t*1.4)*.012,camZ);
   camera.rotation.order='YXZ';
   camera.rotation.y=yaw;camera.rotation.x=pitch;
-  // clignotement doux et aléatoire des lampes
   lamps.forEach(l=>{
     const n=Math.sin(t*23+l.seed)*Math.sin(t*7.3+l.seed*2);
-    const dip=(Math.sin(t*.9+l.seed)>0.985)?0.45:1;
-    l.spot.intensity=l.base*(0.94+0.06*n)*dip;
-    l.bar.material.color.setHSL(.1,.85,.72*dip+.1);
+    const dip=(Math.sin(t*.85+l.seed)>0.986)?0.4:1;
+    const v=(0.93+0.07*n)*dip;
+    l.spot.intensity=l.base*v;
+    l.cone.material.opacity=.055*v;
+    l.bar.material.color.setHSL(.1,.85,.45+.3*v);
   });
-  // plaque du tableau le plus proche
+  chandeliers.forEach(c=>{
+    c.g.rotation.z=Math.sin(t*.6+c.seed)*.012;
+    c.pl.intensity=.75*(0.95+0.05*Math.sin(t*17+c.seed));
+  });
+  dust.rotation.y=t*.004;
+  dust.position.y=Math.sin(t*.25)*.06;
   let best=null,bd=1e9;
   pieces.forEach((p,i)=>{
-    const z=-2-Math.floor(i/2)*9,d=Math.abs(z-camZ);
+    const z=-2.5-Math.floor(i/2)*9,d=Math.abs(z-camZ);
     if(d<bd){bd=d;best=p;}
   });
-  if(best&&bd<4.6){pt.textContent=best[1];ps.textContent=best[2]+' — Rémi Chauvin';plaque.style.opacity=1;}
+  if(best&&bd<4.8){pt.textContent=best[1];ps.textContent=best[2]+' — Rémi Chauvin';plaque.style.opacity=1;}
   else plaque.style.opacity=0;
   renderer.render(scene,camera);
 }
