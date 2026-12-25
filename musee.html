@@ -33,18 +33,27 @@ html,body{margin:0;height:100%;overflow:hidden;background:#050505;color:#f2ead9;
 <div id="hud"><div class="k">Rémi Production</div><h1>La Galerie</h1><p>Des photographies, éclairées comme des tableaux dans le noir.</p></div>
 <div id="plaque"><b id="pt"></b><span id="ps"></span></div>
 <div id="hint">Glissez pour regarder · touchez un tableau pour vous en approcher</div>
-<div id="controls"><button id="back">← Reculer</button><button id="tour">▶ Visite guidée</button><button id="fwd">Avancer →</button></div>
+<div id="controls"><button id="back">← Reculer</button><button id="tour">▶ Visite guidée</button><button id="music">🎸 Musique d'ambiance</button><button id="fwd">Avancer →</button></div>
 <div id="loader"><div class="k">Rémi Production</div><h1>La Galerie</h1><p>On allume les lampes…</p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const pieces=[
- ["pelican.jpg","Éclaboussures","Pélican, noir et blanc"],
- ["gibbons.jpg","Tendresse","Gibbons sous la cascade"],
- ["flamant.jpg","Le flamant","Portrait dans l'ombre"],
- ["oies-lac.jpg","Heure dorée","Oies et canards au bord du lac"],
- ["oie-sentinelle.jpg","La sentinelle","Contre-jour sur l'eau"],
- ["marguerite.jpg","Printemps","Marguerite dans la prairie"]
+ ["pelican.jpg","Éclaboussures","Pélican, noir et blanc",0],
+ ["gibbons.jpg","Tendresse","Gibbons sous la cascade",0],
+ ["flamant.jpg","Le flamant","Portrait dans l'ombre",0],
+ ["oies-lac.jpg","Heure dorée","Oies et canards au bord du lac",0],
+ ["oie-sentinelle.jpg","La sentinelle","Contre-jour sur l'eau",0],
+ ["marguerite.jpg","Printemps","Marguerite dans la prairie",1]
 ];
+const rooms=[
+ {name:"Salle I — Animaux",z0:6,z1:-24},
+ {name:"Salle II — Nature",z0:-24,z1:-46}
+];
+const pieceZ=p=>p[3]===0?-2.5-pieces.filter(q=>q[3]===0).indexOf(p)*0:0;
+function zOf(i){const p=pieces[i];const inRoom=pieces.slice(0,i).filter(q=>q[3]===p[3]).length;
+  return rooms[p[3]].z0-8.5-Math.floor(inRoom/2)*9;}
+function sideOf(i){const p=pieces[i];const inRoom=pieces.slice(0,i).filter(q=>q[3]===p[3]).length;
+  return inRoom%2===0?-1:1;}
 const canvas=document.getElementById('c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -55,7 +64,7 @@ scene.background=new THREE.Color(0x050505);
 scene.fog=new THREE.Fog(0x050505,16,40);
 const camera=new THREE.PerspectiveCamera(62,1,0.1,120);
 
-const W=10,H=5.6,L=40,Z0=6;
+const W=10,H=5.6,L=52,Z0=6;
 const wallMat=new THREE.MeshStandardMaterial({color:0x161310,roughness:.95});
 const panelMat=new THREE.MeshStandardMaterial({color:0x1d1913,roughness:.9});
 const floorMat=new THREE.MeshStandardMaterial({color:0x0c0b09,roughness:.18,metalness:.45});
@@ -93,14 +102,14 @@ for(const side of[-1,1]){
 }
 for(let i=0;i<6;i++)box(W,.22,.3,darkWood,0,H-.11,4-i*7.5);
 // bancs au centre
-for(const z of[-6.5,-15.5,-24.5]){
+for(const z of[-7,-16,-33]){
   box(2.4,.14,.75,darkWood,0,.52,z);
   box(2.1,.08,.6,new THREE.MeshStandardMaterial({color:0x3a0d12,roughness:.9}),0,.63,z);
   for(const dx of[-1,1])box(.12,.46,.6,goldMat,dx,.23,z);
 }
 // lustres suspendus
 const chandeliers=[];
-for(const z of[-2,-11,-20,-29]){
+for(const z of[-2,-11,-20,-29,-38]){
   const g=new THREE.Group();
   const rod=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,1.1,8),goldMat);
   rod.position.y=-.55;g.add(rod);
@@ -130,8 +139,8 @@ const loader=new THREE.TextureLoader();
 const lamps=[],artMeshes=[];
 let loaded=0;
 pieces.forEach((p,i)=>{
-  const side=i%2===0?-1:1;
-  const z=-2.5-Math.floor(i/2)*9;
+  const side=sideOf(i);
+  const z=zOf(i);
   const g=new THREE.Group();
   loader.load('assets/galerie/'+p[0],tex=>{
     tex.anisotropy=8;
@@ -177,6 +186,69 @@ pieces.forEach((p,i)=>{
   scene.add(g);
 });
 
+
+// cloisons, enseignes de salle et coordonnées en fin de chaque salle
+function textTexture(lines,big){
+  const cv=document.createElement('canvas');cv.width=1024;cv.height=640;
+  const x=cv.getContext('2d');
+  x.fillStyle='#100e0a';x.fillRect(0,0,1024,640);
+  x.strokeStyle='#c9a45c';x.lineWidth=4;x.strokeRect(26,26,972,588);
+  x.textAlign='center';
+  let y=big?210:150;
+  lines.forEach((ln,i)=>{
+    x.fillStyle=i===0?'#f2ead9':'#c9b98f';
+    x.font=(i===0?(big?'92px':'64px'):'44px')+' Georgia,serif';
+    if(i===1)x.font='italic 42px Georgia,serif';
+    x.fillText(ln,512,y);y+=i===0?110:78;
+  });
+  const t=new THREE.CanvasTexture(cv);t.anisotropy=8;return t;
+}
+function sign(lines,w,h,x,y,z,ry,big){
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+    new THREE.MeshStandardMaterial({map:textTexture(lines,big),roughness:.85,emissive:0x181207}));
+  m.position.set(x,y,z);m.rotation.y=ry;scene.add(m);
+  const f=new THREE.Mesh(new THREE.BoxGeometry(w+.14,h+.14,.07),goldMat);
+  f.position.set(x,y,z);f.rotation.y=ry;
+  f.translateZ(-.05);scene.add(f);
+  const sp=new THREE.SpotLight(0xffd9a0,1.1,10,.7,.6,1.2);
+  sp.position.set(x+(ry===0?0:0),y+2.1,z+(ry===0?1.6:-1.6));
+  sp.target=m;scene.add(sp);
+  return m;
+}
+const coords=["Rémi Chauvin","Créateur audiovisuel — Vendée / Loire-Atlantique",
+ "@remi.prod","remiproduction.fr","remichauvinproduction@gmail.com","07 50 03 56 31"];
+// cloison entre salle I et II avec ouverture centrale
+box(3.4,H,.25,panelMat,-(W/2-1.7),H/2,-24);
+box(3.4,H,.25,panelMat,(W/2-1.7),H/2,-24);
+box(3.2,1.5,.25,panelMat,0,H-.75,-24);
+box(3.3,.12,.3,goldMat,0,H-1.55,-24);
+// enseigne salle I (mur du fond de l'entrée, visible en se retournant) + au-dessus de l'ouverture
+sign(["Salle I","Animaux"],3.4,2.1,0,3.1,-23.8,0,true);
+sign(coords,3.6,2.25,-3.3,2.6,-23.8,0,false);
+// enseigne salle II + coordonnées au fond
+sign(["Salle II","Nature"],3.4,2.1,0,3.1,-45.8,0,true);
+sign(coords,4.2,2.6,0,2.2,-45.85,0,false);
+// cadres vides en salle II pour les prochains shootings nature
+for(const [sx,zz] of [[1,-33],[-1,-38.5],[1,-42]]){
+  const g=new THREE.Group();
+  const fr=new THREE.Mesh(new THREE.BoxGeometry(2.5,1.8,.12),
+    new THREE.MeshStandardMaterial({color:0x191309,roughness:.35,metalness:.55}));
+  g.add(fr);
+  const inner=new THREE.Mesh(new THREE.PlaneGeometry(2.25,1.55),
+    new THREE.MeshStandardMaterial({map:textTexture(["Prochain","shooting"],false),roughness:.9}));
+  inner.position.z=.07;g.add(inner);
+  const bar=new THREE.Mesh(new THREE.BoxGeometry(1.4,.055,.055),
+    new THREE.MeshBasicMaterial({color:0xffd98a}));
+  bar.position.set(0,1.25,.42);g.add(bar);
+  const spot=new THREE.SpotLight(0xffd9a0,1.4,11,.66,.55,1.15);
+  spot.position.set(0,1.35,.65);spot.target.position.set(0,0,0);
+  g.add(spot);g.add(spot.target);
+  lamps.push({spot,bar,cone:{material:{opacity:0}},base:1.4,seed:Math.random()*100});
+  g.position.set(sx*(W/2-.14),2.6,zz);
+  g.rotation.y=sx<0?Math.PI/2:-Math.PI/2;
+  scene.add(g);
+}
+
 // navigation
 let camZ=4.6,yaw=0,pitch=0,targetZ=4.6,targetYaw=null,keys={},tour=false,tourT=0;
 const plaque=document.getElementById('plaque'),pt=document.getElementById('pt'),ps=document.getElementById('ps');
@@ -217,6 +289,38 @@ addEventListener('pointermove',e=>{
 function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
 addEventListener('resize',resize);resize();
 
+
+// musique d'ambiance originale (arpèges de guitare synthétisés, esprit rock mélodique)
+let audioCtx=null,musicOn=false,musicTimer=null;
+function pluck(freq,when,vol){
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain(),f=audioCtx.createBiquadFilter();
+  o.type='triangle';o.frequency.value=freq;
+  f.type='lowpass';f.frequency.setValueAtTime(2400,when);
+  f.frequency.exponentialRampToValueAtTime(500,when+1.4);
+  g.gain.setValueAtTime(0,when);
+  g.gain.linearRampToValueAtTime(vol,when+.015);
+  g.gain.exponentialRampToValueAtTime(.0001,when+1.8);
+  o.connect(f);f.connect(g);g.connect(audioCtx.destination);
+  o.start(when);o.stop(when+1.9);
+}
+const chords=[[164.8,246.9,329.6,415.3],[146.8,220,293.7,370],[130.8,196,261.6,329.6],[123.5,185,246.9,311.1]];
+let chordIdx=0;
+function playChord(){
+  if(!musicOn)return;
+  const t=audioCtx.currentTime+.05,ch=chords[chordIdx%chords.length];chordIdx++;
+  ch.forEach((fr,i)=>pluck(fr,t+i*.42,.11));
+  pluck(ch[3]*2,t+1.75,.05);
+  musicTimer=setTimeout(playChord,3400);
+}
+document.getElementById('music').onclick=e=>{
+  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  musicOn=!musicOn;
+  e.target.classList.toggle('on',musicOn);
+  e.target.textContent=musicOn?'🎸 Musique : oui':'🎸 Musique d\'ambiance';
+  if(musicOn){audioCtx.resume();playChord();}
+  else clearTimeout(musicTimer);
+};
+
 const clock=new THREE.Clock();
 function tick(){
   requestAnimationFrame(tick);
@@ -229,8 +333,8 @@ function tick(){
     tourT+=dt;
     const seg=7,idx=Math.floor(tourT/seg)%(pieces.length+1),local=(tourT%seg)/seg;
     if(idx<pieces.length){
-      const side=idx%2===0?-1:1;
-      targetZ=-2.5-Math.floor(idx/2)*9;
+      const side=sideOf(idx);
+      targetZ=zOf(idx);
       targetYaw=local<.35?0:(side<0?Math.PI/2.7:-Math.PI/2.7);
     }else{targetZ=4.6;targetYaw=0;}
     clampZ();
@@ -256,7 +360,7 @@ function tick(){
   dust.position.y=Math.sin(t*.25)*.06;
   let best=null,bd=1e9;
   pieces.forEach((p,i)=>{
-    const z=-2.5-Math.floor(i/2)*9,d=Math.abs(z-camZ);
+    const z=zOf(i),d=Math.abs(z-camZ);
     if(d<bd){bd=d;best=p;}
   });
   if(best&&bd<4.8){pt.textContent=best[1];ps.textContent=best[2]+' — Rémi Chauvin';plaque.style.opacity=1;}
