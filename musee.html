@@ -418,14 +418,24 @@ function procTexture(kind){
   t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.encoding=THREE.sRGBEncoding;
   return t;
 }
+
+// Textures PBR gratuites CC0 : ambientCG.com (Marble012, Plaster001, WoodFloor051)
+function pbr(name,rx,ry){
+  const L=new THREE.TextureLoader();
+  const mk=(suffix,srgb)=>{const t=L.load(`assets/textures/${name}-${suffix}.jpg`);
+    t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;
+    if(srgb)t.encoding=THREE.sRGBEncoding;return t;};
+  return {map:mk('color',true),normalMap:mk('normal'),roughnessMap:mk('rough')};
+}
+const marblePBR=pbr('marble',3,40),plasterPBR=pbr('plaster',24,2),woodPBR=pbr('wood',2,1);
 const marbleTex=procTexture('marble');marbleTex.repeat.set(4,26);
 const woodTex=procTexture('wood');woodTex.repeat.set(3,1);
 const wallTex=procTexture('wall');wallTex.repeat.set(18,2);
-const wallMat=new THREE.MeshStandardMaterial({map:wallTex,color:0xe6dcc4,roughness:.92});
-const panelMat=new THREE.MeshStandardMaterial({map:wallTex,color:0xcabfa2,roughness:.88});
-const floorMat=new THREE.MeshStandardMaterial({map:marbleTex,color:0xcfc4ae,roughness:.12,metalness:.55});
-const goldMat=new THREE.MeshStandardMaterial({color:0xc9a45c,roughness:.3,metalness:.85,emissive:0x2a1e08});
-const darkWood=new THREE.MeshStandardMaterial({map:woodTex,color:0xa88a68,roughness:.5});
+const wallMat=new THREE.MeshStandardMaterial({...plasterPBR,color:0xd8c9a8,roughness:.94,normalScale:new THREE.Vector2(.6,.6)});
+const panelMat=new THREE.MeshStandardMaterial({...plasterPBR,color:0xbfae8d,roughness:.9,normalScale:new THREE.Vector2(.5,.5)});
+const floorMat=new THREE.MeshStandardMaterial({...marblePBR,color:0x9a8f7a,roughness:.35,metalness:.25,normalScale:new THREE.Vector2(.35,.35)});
+const goldMat=new THREE.MeshStandardMaterial({color:0xc9a45c,roughness:.28,metalness:.95,emissive:0x1c1206});
+const darkWood=new THREE.MeshStandardMaterial({...woodPBR,color:0x9a7c58,roughness:.55,normalScale:new THREE.Vector2(.5,.5)});
 function plane(w,h,mat){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.receiveShadow=true;return m;}
 function box(w,h,d,mat,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;}
 
@@ -517,6 +527,9 @@ pieces.forEach((p,i)=>{
     const halo=new THREE.Mesh(new THREE.PlaneGeometry(w+1.5,h+1.5),
       new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:.13,depthWrite:false}));
     halo.position.z=-.09;g.add(halo);
+    const glass=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+      new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.07,roughness:.05,metalness:0,clearcoat:1}));
+    glass.position.z=.095;g.add(glass);
     // plaque dorée sous le tableau
     const plaque3d=new THREE.Mesh(new THREE.BoxGeometry(.85,.24,.03),goldMat);
     plaque3d.position.set(0,-h/2-.42,.05);g.add(plaque3d);
