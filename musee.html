@@ -196,12 +196,12 @@ pieces.forEach(p=>{
     const h=ar>=1?2.3:3.05,w=h*ar;
     box(w+.34,h+.34,.09,goldMat,0,0,-.03,g);
     box(w+.16,h+.16,.1,matWhite,0,0,-.015,g);
-    const artMat=new BABYLON.PBRMaterial('art',scene);
+    const artMat=new BABYLON.StandardMaterial('art',scene);
     tex.gammaSpace=true;
-    artMat.albedoTexture=tex;artMat.emissiveTexture=tex;
-    artMat.emissiveColor=new BABYLON.Color3(.55,.55,.55);
-    artMat.roughness=.85;artMat.metallic=0;
-    artMat.sideOrientation=BABYLON.Material.DOUBLESIDE;
+    artMat.emissiveTexture=tex;
+    artMat.emissiveColor=new BABYLON.Color3(1,1,1);
+    artMat.disableLighting=true;
+    artMat.backFaceCulling=false;
     const art=BABYLON.MeshBuilder.CreatePlane('art',{width:w,height:h},scene);
     art.position.z=.045;art.material=artMat;art.parent=g;
     art.metadata={z:p.z,side:p.side};artMeshes.push(art);
@@ -278,7 +278,7 @@ canvas.addEventListener('pointermove',e=>{
   if(!drag)return;
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   moved+=Math.abs(dx)+Math.abs(dy);
-  yaw-=dx*.005;pitch+=dy*.004;
+  yaw+=dx*.005;pitch+=dy*.004;
   yaw=Math.max(-1.4,Math.min(1.4,yaw));
   pitch=Math.max(-.45,Math.min(.45,pitch));
   drag={x:e.clientX,y:e.clientY};
@@ -346,7 +346,7 @@ let lastTitle='';
 scene.onBeforeRenderObservable.add(()=>{
   const t=performance.now()/1000;
   if(joyVec.y||joyVec.x){
-    targetZ+=joyVec.y*.26;yaw-=joyVec.x*.045;
+    targetZ+=joyVec.y*.26;yaw+=joyVec.x*.045;
     yaw=Math.max(-1.4,Math.min(1.4,yaw));clampZ();
   }
   if(touring){
