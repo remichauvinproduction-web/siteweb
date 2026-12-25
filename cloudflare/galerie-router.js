@@ -222,6 +222,13 @@ export default {
     const host = incoming.hostname.toLowerCase();
     if (!host.endsWith(SUFFIX)) return new Response('Hôte inconnu', { status: 404 });
     const slug = host.slice(0, -SUFFIX.length);
+    if (slug === 'ressources') {
+      const upstream = new URL(incoming);
+      upstream.hostname = env.PAGES_ORIGIN;
+      upstream.port = '';
+      if (incoming.pathname === '/') upstream.pathname = '/ressources';
+      return fetch(new Request(upstream, request));
+    }
     // A wildcard route also receives requests for pre-existing proxied hosts.
     // Preserve those hosts, and unknown subdomains, by sending them to their DNS origin.
     if (!slug || slug.includes('.') || RESERVED.has(slug) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
