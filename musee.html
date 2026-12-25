@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Le Mur — Rémi Production</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0d0a06;font-family:Georgia,serif;color:#f6eeda}
+#wall{position:fixed;inset:0;display:flex;gap:8px;padding:8px}
+.col{flex:1;display:flex;flex-direction:column;gap:8px;will-change:transform}
+.col img{width:100%;border-radius:12px;display:block;cursor:pointer;object-fit:cover;box-shadow:0 10px 28px rgba(0,0,0,.55);transition:transform .3s,filter .3s}
+.col img:hover{transform:scale(1.04);filter:brightness(1.12);z-index:2}
+@keyframes up{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+@keyframes down{from{transform:translateY(-50%)}to{transform:translateY(0)}}
+#veil{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 42%,rgba(5,4,2,.72) 100%),linear-gradient(180deg,rgba(5,4,2,.65),transparent 22%,transparent 76%,rgba(5,4,2,.8))}
+#hud{position:fixed;top:18px;left:50%;transform:translateX(-50%);text-align:center;z-index:3;pointer-events:none;text-shadow:0 4px 24px #000}
+#hud .k{letter-spacing:6px;text-transform:uppercase;font-size:11px;color:#ffd98a;font-family:Helvetica,Arial,sans-serif}
+#hud h1{margin:2px 0;font-weight:400;font-size:clamp(34px,8vw,62px)}
+#hud p{margin:0;color:#e6dcc4;font-style:italic}
+#filters{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:8px;padding:8px;background:rgba(13,10,6,.72);border:1px solid rgba(201,164,92,.45);border-radius:999px;backdrop-filter:blur(12px);max-width:97vw;overflow-x:auto;z-index:3}
+#filters button{background:transparent;color:#f2ead9;border:0;border-radius:999px;padding:11px 17px;font-size:15px;font-family:Georgia,serif;cursor:pointer;white-space:nowrap}
+#filters button.on{background:linear-gradient(180deg,#e8cf96,#c9a45c);color:#171207;font-weight:bold}
+#light{position:fixed;inset:0;z-index:5;background:rgba(5,4,2,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:22px}
+#light img{max-width:94vw;max-height:72vh;border:6px solid #c9a45c;border-radius:6px;box-shadow:0 30px 80px rgba(0,0,0,.8);object-fit:contain;background:#111}
+#light b{font-weight:400;font-size:clamp(20px,5vw,30px);text-align:center}
+#light span{color:#c9b98f;font-style:italic;text-align:center}
+#light .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#light a,#light button{background:linear-gradient(180deg,#e8cf96,#c9a45c);color:#171207;border:0;border-radius:999px;padding:13px 24px;font-size:15px;font-family:Georgia,serif;font-weight:bold;text-decoration:none;cursor:pointer}
+#light button.ghost{background:transparent;color:#f6eeda;border:1px solid rgba(201,164,92,.6)}
+#loader{position:fixed;inset:0;background:#0d0a06;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:6;transition:opacity .7s}
+#loader h1{font-weight:400;font-size:46px;margin:0}
+#barwrap{width:min(320px,78vw);height:6px;border:1px solid #4a3f27;border-radius:99px;overflow:hidden;background:#171410}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#8a6c33,#ffd98a);transition:width .25s}
+@media(max-width:640px){#filters button{padding:10px 13px;font-size:14px}}
+</style></head><body>
+<div id="wall"></div><div id="veil"></div>
+<div id="hud"><div class="k">Rémi Production</div><h1>Le Mur</h1><p>56 tableaux · touchez une photo</p></div>
+<div id="filters"></div>
+<div id="light">
+  <img id="limg" alt="">
+  <b id="ltitle"></b><span id="lsub"></span>
+  <div class="row">
+    <a id="lmail" href="#">Je veux un shooting comme ça</a>
+    <button class="ghost" id="lclose">Fermer</button>
+  </div>
+</div>
+<div id="loader"><h1>Le Mur</h1><div id="barwrap"><div id="bar"></div></div><div id="loadpct" style="color:#c9a45c">0 %</div></div>
+<script>
+const roomsData=[{"name": "Salle I", "theme": "Animaux", "pieces": [["pelican.jpg", "Éclaboussures", "Pélican, noir et blanc"], ["gibbons.jpg", "Tendresse", "Gibbons sous la cascade"], ["flamant.jpg", "Le flamant", "Portrait dans l'ombre"], ["oies-lac.jpg", "Heure dorée", "Oies et canards au bord du lac"], ["oie-sentinelle.jpg", "La sentinelle", "Contre-jour sur l'eau"], ["post-01.jpg", "Perroquet gris du Gabon", "Zoo de la Boissière du Doré"], ["post-08.jpg", "Zoo — @anyssa.ba", "Zoo de la Boissière du Doré"], ["post-09.jpg", "Zoo — @anyssa.ba", "Zoo de la Boissière du Doré"], ["post-10.jpg", "Zoo — @anyssa.ba", "Zoo de la Boissière du Doré"], ["post-11.jpg", "Oiseaux — @anyssa.ba", "Zoo de la Boissière du Doré"], ["post-12.jpg", "Oiseaux — @anyssa.ba", "Zoo de la Boissière du Doré"], ["post-13.jpg", "Oiseaux — @anyssa.ba", "Zoo de la Boissière du Doré"], ["post-14.jpg", "Singes — @anyssa.ba", "Zoo de la Boissière du Doré"], ["post-15.jpg", "Saïmiris — @anyssa.ba", "Zoo de la Boissière du Doré"], ["post-16.jpg", "Volatiles colorés — @anyssa.ba", "Zoo de la Boissière du Doré"]]}, {"name": "Salle II", "theme": "Portrait", "pieces": [["cavaliere.jpg", "Complicité — @grnr_noemie", "Cavalière et son cheval"], ["post-03.jpg", "Shooting avec Aïko — @oceanne.gr", "Shooting portrait"], ["post-07.jpg", "Portrait — @loulou_mdjk", "Shooting portrait"], ["post-17.jpg", "Shooting — @grnr_noemie", "Shooting portrait"], ["post-18.jpg", "Portrait — @noemie___grn_", "Shooting portrait"], ["post-19.jpg", "Balade à Nantes — @anyssa.ba", "Shooting portrait"], ["post-20.jpg", "Balade à Nantes — @anyssa.ba", "Shooting portrait"], ["post-21.jpg", "Sortie à Nantes — @anyssa.ba", "Shooting portrait"], ["post-22.jpg", "Ambassadrice équestre — @grnr_noemie", "Shooting portrait"], ["post-24.jpg", "Mobylette 103 — @thibaut_by_103", "Shooting portrait"], ["post-27.jpg", "Portrait duo — @noemie___grn_", "Shooting portrait"], ["post-31.jpg", "Équestre — @heloise_crst", "Shooting portrait"], ["post-32.jpg", "Portrait — @l__dnd", "Shooting portrait"], ["post-33.jpg", "Portrait — @marilou_jumping0", "Shooting portrait"], ["post-35.jpg", "Équestre — @noemie__jumpp", "Shooting portrait"], ["post-38.jpg", "Équestre — @noemie__jumpp", "Shooting portrait"], ["post-39.jpg", "Portrait — @leliaaa_prv", "Shooting portrait"], ["post-43.jpg", "Marilou — @loulou_mdjk", "Shooting portrait"], ["post-47.jpg", "Portrait", "Shooting portrait"], ["post-48.jpg", "Portrait — @marilou_jumping0", "Shooting portrait"]]}, {"name": "Salle III", "theme": "Sport", "pieces": [["post-23.jpg", "Motocross — @malik__bethuys", "Fresnay en Retz"], ["post-25.jpg", "Derby cross", "Machecoul"], ["post-26.jpg", "UBG", "Équestre"], ["post-28.jpg", "Basket — @elia_lgp", "Match"], ["post-29.jpg", "Joueuses U18 — @fc.bourgneuf", "Football"], ["post-36.jpg", "Motocross — @wolf_mx_team", "Fresnay en Retz"]]}, {"name": "Salle IV", "theme": "Événements", "pieces": [["post-05.jpg", "Miss 15/17 — @anais.lnvl", "Élection nationale"], ["post-06.jpg", "Miss 15/17 Vendée — @louise.ber85", "Élection"], ["post-40.jpg", "Gala de Twirling — @twirlingpaulx", "Paulx 2024"], ["post-41.jpg", "Gala de Twirling — @twirlingpaulx", "Paulx 2024"], ["post-42.jpg", "Gala de Twirling — @lucy.brd1", "Paulx 2024"], ["post-44.jpg", "Mariage — @clo_grnfchr", "Reportage"], ["post-45.jpg", "Mariage — @clo_grnfchr", "Reportage"], ["post-46.jpg", "Mariage — @clo_grnfchr", "Reportage"]]}, {"name": "Salle V", "theme": "Nature & divers", "pieces": [["marguerite.jpg", "Printemps", "Marguerite dans la prairie"], ["post-04.jpg", "MecCha Chameleon", "Photographie"], ["post-00.jpg", "Sans titre", "Photographie"], ["post-02.jpg", "Sans titre", "Photographie"], ["post-30.jpg", "Sans titre", "Photographie"], ["post-34.jpg", "Sans titre", "Photographie"], ["post-37.jpg", "Sans titre", "Photographie"]]}];
+const all=[];
+roomsData.forEach(r=>r.pieces.forEach(p=>all.push({file:p[0],title:p[1],sub:p[2],theme:r.theme})));
+const wall=document.getElementById('wall');
+function build(list){
+  wall.innerHTML='';
+  const ncols=innerWidth<640?3:5;
+  const cols=Array.from({length:ncols},()=>[]);
+  list.forEach((p,i)=>cols[i%ncols].push(p));
+  cols.forEach((col,ci)=>{
+    const d=document.createElement('div');d.className='col';
+    const seq=col.concat(col);
+    seq.forEach(p=>{
+      const im=document.createElement('img');
+      im.src='assets/galerie/'+p.file;im.alt=p.title;im.loading='lazy';
+      im.style.aspectRatio=(ci%2? '3/4':'4/5');
+      im.onclick=()=>openLight(p);
+      d.appendChild(im);
+    });
+    const dur=46+ci*9;
+    d.style.animation=`${ci%2?'down':'up'} ${dur}s linear infinite`;
+    wall.appendChild(d);
+  });
+}
+function openLight(p){
+  document.getElementById('limg').src='assets/galerie/'+p.file;
+  document.getElementById('ltitle').textContent=p.title;
+  document.getElementById('lsub').textContent=p.theme+' · '+p.sub+' — Rémi Chauvin';
+  document.getElementById('lmail').href=
+    'mailto:remichauvinproduction@gmail.com?subject='+
+    encodeURIComponent('Shooting comme : '+p.title)+
+    '&body='+encodeURIComponent('Bonjour Rémi,\n\nJ\'ai vu « '+p.title+' » sur ton mur et je voudrais un shooting dans ce style.\n\n');
+  document.getElementById('light').style.display='flex';
+}
+document.getElementById('lclose').onclick=()=>{
+  document.getElementById('light').style.display='none';
+};
+document.getElementById('light').addEventListener('click',e=>{
+  if(e.target.id==='light')e.currentTarget.style.display='none';
+});
+// filtres par thème
+const filters=document.getElementById('filters');
+['Tout',...roomsData.map(r=>r.theme)].forEach((t,i)=>{
+  const b=document.createElement('button');b.textContent=t;
+  if(i===0)b.classList.add('on');
+  b.onclick=()=>{
+    filters.querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    build(t==='Tout'?all:all.filter(p=>p.theme===t));
+  };
+  filters.appendChild(b);
+});
+build(all);
+addEventListener('resize',()=>build(all));
+// chargement
+let loaded=0;const first=all.slice(0,16);
+first.forEach(p=>{
+  const im=new Image();
+  im.onload=im.onerror=()=>{
+    loaded++;
+    const pct=Math.round(loaded/first.length*100);
+    document.getElementById('bar').style.width=pct+'%';
+    document.getElementById('loadpct').textContent=pct+' %';
+    if(loaded>=first.length){
+      const l=document.getElementById('loader');
+      l.style.opacity=0;setTimeout(()=>l.remove(),750);
+    }
+  };
+  im.src='assets/galerie/'+p.file;
+});
+</script></body></html>
