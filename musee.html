@@ -49,33 +49,316 @@ html,body{margin:0;height:100%;overflow:hidden;background:#050505;color:#f2ead9;
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const roomsData=[
- {name:"Salle I",theme:"Animaux",pieces:[
-  ["pelican.jpg","Éclaboussures","Pélican, noir et blanc"],
-  ["gibbons.jpg","Tendresse","Gibbons sous la cascade"],
-  ["flamant.jpg","Le flamant","Portrait dans l'ombre"],
-  ["oies-lac.jpg","Heure dorée","Oies et canards au bord du lac"],
-  ["oie-sentinelle.jpg","La sentinelle","Contre-jour sur l'eau"],
-  ["zoo-perroquet.jpg","Perroquet gris du Gabon","Zoo de la Boissière du Doré"],
-  ["zoo-saimiris.jpg","Saïmiris","Zoo de la Boissière du Doré"],
-  ["zoo-oiseaux.jpg","Oiseaux","Zoo de la Boissière du Doré"]]},
- {name:"Salle II",theme:"Portrait",pieces:[
-  ["portrait-nantes.jpg","Balade à Nantes — @anyssa.ba","Shooting portrait"],
-  ["portrait-aiko.jpg","Shooting avec Aïko — @oceanne.gr","Portrait"],
-  ["portrait-loulou.jpg","Portrait — @loulou_mdjk","Shooting"],
-  ["cavaliere.jpg","Complicité — @grnr_noemie","Cavalière et son cheval"]]},
- {name:"Salle III",theme:"Sport",pieces:[
-  ["sport-derby.jpg","Derby cross","Machecoul"],
-  ["sport-foot.jpg","Joueuses U18 — @fc.bourgneuf","Football"],
-  ["sport-motocross.jpg","Motocross — @malik__bethuys","Fresnay en Retz"],
-  ["sport-moto.jpg","Motocross — @wolf_mx_team","Fresnay en Retz"]]},
- {name:"Salle IV",theme:"Événements",pieces:[
-  ["event-twirling.jpg","Gala de Twirling — @twirlingpaulx","Paulx"],
-  ["event-mariage.jpg","Mariage — @clo_grnfchr","Reportage"],
-  ["event-gala.jpg","Gala de Twirling — @lucy.brd1","Paulx"],
-  ["event-mariage2.jpg","Mariage — @jguernion","Reportage"],
-  ["miss.jpg","Miss 15/17 — @anais.lnvl","Élection nationale"]]},
- {name:"Salle V",theme:"Nature",pieces:[
-  ["marguerite.jpg","Printemps","Marguerite dans la prairie"]]}
+ {
+  "name": "Salle I",
+  "theme": "Animaux",
+  "pieces": [
+   [
+    "pelican.jpg",
+    "Éclaboussures",
+    "Pélican, noir et blanc"
+   ],
+   [
+    "gibbons.jpg",
+    "Tendresse",
+    "Gibbons sous la cascade"
+   ],
+   [
+    "flamant.jpg",
+    "Le flamant",
+    "Portrait dans l'ombre"
+   ],
+   [
+    "oies-lac.jpg",
+    "Heure dorée",
+    "Oies et canards au bord du lac"
+   ],
+   [
+    "oie-sentinelle.jpg",
+    "La sentinelle",
+    "Contre-jour sur l'eau"
+   ],
+   [
+    "post-01.jpg",
+    "Perroquet gris du Gabon",
+    "Zoo de la Boissière du Doré"
+   ],
+   [
+    "post-08.jpg",
+    "Zoo — @anyssa.ba",
+    "Zoo de la Boissière du Doré"
+   ],
+   [
+    "post-09.jpg",
+    "Zoo — @anyssa.ba",
+    "Zoo de la Boissière du Doré"
+   ],
+   [
+    "post-10.jpg",
+    "Zoo — @anyssa.ba",
+    "Zoo de la Boissière du Doré"
+   ],
+   [
+    "post-11.jpg",
+    "Oiseaux — @anyssa.ba",
+    "Zoo de la Boissière du Doré"
+   ],
+   [
+    "post-12.jpg",
+    "Oiseaux — @anyssa.ba",
+    "Zoo de la Boissière du Doré"
+   ],
+   [
+    "post-13.jpg",
+    "Oiseaux — @anyssa.ba",
+    "Zoo de la Boissière du Doré"
+   ],
+   [
+    "post-14.jpg",
+    "Singes — @anyssa.ba",
+    "Zoo de la Boissière du Doré"
+   ],
+   [
+    "post-15.jpg",
+    "Saïmiris — @anyssa.ba",
+    "Zoo de la Boissière du Doré"
+   ],
+   [
+    "post-16.jpg",
+    "Volatiles colorés — @anyssa.ba",
+    "Zoo de la Boissière du Doré"
+   ]
+  ]
+ },
+ {
+  "name": "Salle II",
+  "theme": "Portrait",
+  "pieces": [
+   [
+    "cavaliere.jpg",
+    "Complicité — @grnr_noemie",
+    "Cavalière et son cheval"
+   ],
+   [
+    "post-03.jpg",
+    "Shooting avec Aïko — @oceanne.gr",
+    "Shooting portrait"
+   ],
+   [
+    "post-07.jpg",
+    "Portrait — @loulou_mdjk",
+    "Shooting portrait"
+   ],
+   [
+    "post-17.jpg",
+    "Shooting — @grnr_noemie",
+    "Shooting portrait"
+   ],
+   [
+    "post-18.jpg",
+    "Portrait — @noemie___grn_",
+    "Shooting portrait"
+   ],
+   [
+    "post-19.jpg",
+    "Balade à Nantes — @anyssa.ba",
+    "Shooting portrait"
+   ],
+   [
+    "post-20.jpg",
+    "Balade à Nantes — @anyssa.ba",
+    "Shooting portrait"
+   ],
+   [
+    "post-21.jpg",
+    "Sortie à Nantes — @anyssa.ba",
+    "Shooting portrait"
+   ],
+   [
+    "post-22.jpg",
+    "Ambassadrice équestre — @grnr_noemie",
+    "Shooting portrait"
+   ],
+   [
+    "post-24.jpg",
+    "Mobylette 103 — @thibaut_by_103",
+    "Shooting portrait"
+   ],
+   [
+    "post-27.jpg",
+    "Portrait duo — @noemie___grn_",
+    "Shooting portrait"
+   ],
+   [
+    "post-31.jpg",
+    "Équestre — @heloise_crst",
+    "Shooting portrait"
+   ],
+   [
+    "post-32.jpg",
+    "Portrait — @l__dnd",
+    "Shooting portrait"
+   ],
+   [
+    "post-33.jpg",
+    "Portrait — @marilou_jumping0",
+    "Shooting portrait"
+   ],
+   [
+    "post-35.jpg",
+    "Équestre — @noemie__jumpp",
+    "Shooting portrait"
+   ],
+   [
+    "post-38.jpg",
+    "Équestre — @noemie__jumpp",
+    "Shooting portrait"
+   ],
+   [
+    "post-39.jpg",
+    "Portrait — @leliaaa_prv",
+    "Shooting portrait"
+   ],
+   [
+    "post-43.jpg",
+    "Marilou — @loulou_mdjk",
+    "Shooting portrait"
+   ],
+   [
+    "post-47.jpg",
+    "Portrait",
+    "Shooting portrait"
+   ],
+   [
+    "post-48.jpg",
+    "Portrait — @marilou_jumping0",
+    "Shooting portrait"
+   ]
+  ]
+ },
+ {
+  "name": "Salle III",
+  "theme": "Sport",
+  "pieces": [
+   [
+    "post-23.jpg",
+    "Motocross — @malik__bethuys",
+    "Fresnay en Retz"
+   ],
+   [
+    "post-25.jpg",
+    "Derby cross",
+    "Machecoul"
+   ],
+   [
+    "post-26.jpg",
+    "UBG",
+    "Équestre"
+   ],
+   [
+    "post-28.jpg",
+    "Basket — @elia_lgp",
+    "Match"
+   ],
+   [
+    "post-29.jpg",
+    "Joueuses U18 — @fc.bourgneuf",
+    "Football"
+   ],
+   [
+    "post-36.jpg",
+    "Motocross — @wolf_mx_team",
+    "Fresnay en Retz"
+   ]
+  ]
+ },
+ {
+  "name": "Salle IV",
+  "theme": "Événements",
+  "pieces": [
+   [
+    "post-05.jpg",
+    "Miss 15/17 — @anais.lnvl",
+    "Élection nationale"
+   ],
+   [
+    "post-06.jpg",
+    "Miss 15/17 Vendée — @louise.ber85",
+    "Élection"
+   ],
+   [
+    "post-40.jpg",
+    "Gala de Twirling — @twirlingpaulx",
+    "Paulx 2024"
+   ],
+   [
+    "post-41.jpg",
+    "Gala de Twirling — @twirlingpaulx",
+    "Paulx 2024"
+   ],
+   [
+    "post-42.jpg",
+    "Gala de Twirling — @lucy.brd1",
+    "Paulx 2024"
+   ],
+   [
+    "post-44.jpg",
+    "Mariage — @clo_grnfchr",
+    "Reportage"
+   ],
+   [
+    "post-45.jpg",
+    "Mariage — @clo_grnfchr",
+    "Reportage"
+   ],
+   [
+    "post-46.jpg",
+    "Mariage — @clo_grnfchr",
+    "Reportage"
+   ]
+  ]
+ },
+ {
+  "name": "Salle V",
+  "theme": "Nature & divers",
+  "pieces": [
+   [
+    "marguerite.jpg",
+    "Printemps",
+    "Marguerite dans la prairie"
+   ],
+   [
+    "post-04.jpg",
+    "MecCha Chameleon",
+    "Photographie"
+   ],
+   [
+    "post-00.jpg",
+    "Sans titre",
+    "Photographie"
+   ],
+   [
+    "post-02.jpg",
+    "Sans titre",
+    "Photographie"
+   ],
+   [
+    "post-30.jpg",
+    "Sans titre",
+    "Photographie"
+   ],
+   [
+    "post-34.jpg",
+    "Sans titre",
+    "Photographie"
+   ],
+   [
+    "post-37.jpg",
+    "Sans titre",
+    "Photographie"
+   ]
+  ]
+ }
 ];
 // géométrie des salles : longueur selon le nombre de tableaux
 const ZSTART=6,ROOM_GAP=7;
