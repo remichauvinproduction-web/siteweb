@@ -776,8 +776,10 @@ function tick(){
   dust.rotation.y=t*.004;
   dust.position.y=Math.sin(t*.25)*.06;
   let best=null,bd=1e9;
-  pieces.forEach((p,i)=>{
-    const z=pieces[i].z,d=Math.abs(z-camZ);
+  const lookSide=yaw>0.25?-1:(yaw<-0.25?1:0);
+  pieces.forEach(p=>{
+    let d=Math.abs(p.z-camZ);
+    if(lookSide!==0&&p.side!==lookSide)d+=3.4;
     if(d<bd){bd=d;best=p;}
   });
   if(best&&bd<4.8){pt.textContent=best.title;ps.textContent=best.sub+' — Rémi Chauvin';plaque.classList.add('show');}
