@@ -2,94 +2,151 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Galerie — Rémi Production</title>
-<meta name="description" content="Galerie photographique de Rémi Chauvin. Des images présentées comme des tableaux, éclairées dans le noir.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>La Galerie 3D — Rémi Production</title>
+<meta name="description" content="Visitez la galerie photographique de Rémi Chauvin en 3D : des tableaux éclairés dans le noir.">
 <style>
-:root{--ink:#f2ead9;--mut:#9a917e;--gold:#c9a45c}
 *{box-sizing:border-box}
-body{margin:0;background:#050505;color:var(--ink);font-family:Georgia,'Times New Roman',serif}
-a{color:inherit;text-decoration:none}
-header{text-align:center;padding:80px 20px 0}
-.kicker{letter-spacing:5px;text-transform:uppercase;font-size:12px;color:var(--gold);font-family:Helvetica,Arial,sans-serif}
-h1{font-weight:400;font-size:clamp(42px,7vw,76px);margin:16px 0 8px}
-.sub{color:var(--mut);font-style:italic;font-size:18px;margin:0}
-.rule{width:64px;height:1px;background:var(--gold);margin:34px auto 0}
-.room{max-width:900px;margin:0 auto;padding:60px 24px 20px}
-.room-title{text-align:center;letter-spacing:4px;text-transform:uppercase;font-size:13px;color:var(--mut);font-family:Helvetica,Arial,sans-serif;margin-bottom:40px}
-.piece{margin:0 auto 130px;max-width:760px;text-align:center;position:relative}
-.lamp{width:180px;height:7px;margin:0 auto;background:linear-gradient(90deg,#2a251c,#c9a45c,#2a251c);border-radius:4px;box-shadow:0 0 22px 6px rgba(255,205,110,.55);animation:flicker 7s infinite;animation-delay:var(--d)}
-.cone{height:110px;margin:0 auto;width:92%;background:radial-gradient(ellipse 65% 100% at 50% 0%,rgba(255,214,140,.34),transparent 72%);animation:flicker 7s infinite;animation-delay:var(--d)}
-@keyframes flicker{0%,100%{opacity:1}3%{opacity:.55}5%{opacity:1}42%{opacity:1}43%{opacity:.7}44%{opacity:1}71%{opacity:1}72%{opacity:.45}73%{opacity:.9}74%{opacity:1}}
-.frame{background:#111;padding:12px;border:1px solid #2c2618;box-shadow:0 0 70px rgba(255,205,110,.14),0 34px 70px rgba(0,0,0,.85)}
-.frame img{width:100%;height:auto;display:block}
-.plaque{display:inline-block;margin-top:28px;background:#0d0c0a;border:1px solid #332c1e;padding:12px 28px}
-.plaque b{display:block;font-weight:400;font-size:20px;letter-spacing:.5px}
-.plaque span{color:var(--mut);font-size:14px;font-style:italic}
-footer{text-align:center;padding:20px 20px 70px;color:var(--mut);font-style:italic}
-footer a{color:var(--gold)}
-@media(max-width:640px){.frame{padding:7px}.cone{height:70px}}
+html,body{margin:0;height:100%;overflow:hidden;background:#050505;color:#f2ead9;font-family:Georgia,serif}
+#c{position:fixed;inset:0;display:block;touch-action:none}
+#hud{position:fixed;top:0;left:0;right:0;text-align:center;padding:18px 16px 0;pointer-events:none;text-shadow:0 2px 12px #000}
+#hud .k{letter-spacing:5px;text-transform:uppercase;font-size:11px;color:#c9a45c;font-family:Helvetica,Arial,sans-serif}
+#hud h1{margin:6px 0 2px;font-weight:400;font-size:clamp(26px,5vw,42px)}
+#hud p{margin:0;color:#b8ae97;font-style:italic;font-size:14px}
+#plaque{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:rgba(10,9,7,.82);border:1px solid #3a3120;padding:10px 26px;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none;max-width:92vw}
+#plaque b{display:block;font-weight:400;font-size:20px}
+#plaque span{color:#b8ae97;font-style:italic;font-size:13px}
+#controls{position:fixed;bottom:22px;left:0;right:0;display:flex;justify-content:center;gap:12px}
+#controls button{background:rgba(16,14,10,.85);color:#f2ead9;border:1px solid #4a3f27;border-radius:999px;padding:13px 24px;font-size:16px;font-family:Georgia,serif;cursor:pointer}
+#controls button:active{background:#c9a45c;color:#111}
+#hint{position:fixed;bottom:76px;left:0;right:0;text-align:center;color:#8f8672;font-size:13px;font-style:italic;pointer-events:none;text-shadow:0 1px 8px #000}
 </style>
 </head>
 <body>
-<header>
-<div class="kicker">Rémi Production</div>
-<h1>La Galerie</h1>
-<p class="sub">Des photographies, éclairées comme des tableaux dans le noir.</p>
-<div class="rule"></div>
-</header>
-<main class="room">
-<div class="room-title">Salle I — Collection permanente</div>
+<canvas id="c"></canvas>
+<div id="hud"><div class="k">Rémi Production</div><h1>La Galerie</h1><p>Des photographies, éclairées comme des tableaux dans le noir.</p></div>
+<div id="plaque"><b id="pt"></b><span id="ps"></span></div>
+<div id="hint">Glissez pour regarder · boutons ou molette pour avancer</div>
+<div id="controls"><button id="back">← Reculer</button><button id="fwd">Avancer →</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const pieces=[
+ ["pelican.jpg","Éclaboussures","Pélican, noir et blanc"],
+ ["gibbons.jpg","Tendresse","Gibbons sous la cascade"],
+ ["flamant.jpg","Le flamant","Portrait dans l'ombre"],
+ ["oies-lac.jpg","Heure dorée","Oies et canards au bord du lac"],
+ ["oie-sentinelle.jpg","La sentinelle","Contre-jour sur l'eau"],
+ ["cavaliere.jpg","Complicité","Cavalière et son cheval"],
+ ["podium.jpg","Lumière de scène","Défilé, sourire sous les projecteurs"],
+ ["marguerite.jpg","Printemps","Marguerite dans la prairie"]
+];
+const canvas=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x050505);
+scene.fog=new THREE.Fog(0x050505,14,34);
+const camera=new THREE.PerspectiveCamera(62,1,0.1,100);
 
-<figure class="piece" style="--d:0.0s">
-<div class="lamp"></div><div class="cone"></div>
-<div class="frame"><img src="assets/galerie/pelican.jpg" alt="Éclaboussures" loading="lazy"></div>
-<figcaption class="plaque"><b>Éclaboussures</b><span>Pélican, noir et blanc — Rémi Chauvin</span></figcaption>
-</figure>
+const W=9,H=5.2,L=44; // largeur, hauteur, longueur de la salle
+const wallMat=new THREE.MeshStandardMaterial({color:0x14120e,roughness:.95});
+const floorMat=new THREE.MeshStandardMaterial({color:0x0b0a08,roughness:.25,metalness:.35});
+function plane(w,h,mat){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.receiveShadow=true;return m;}
+const floor=plane(W,L,floorMat);floor.rotation.x=-Math.PI/2;floor.position.set(0,0,-L/2+6);scene.add(floor);
+const ceil=plane(W,L,wallMat);ceil.rotation.x=Math.PI/2;ceil.position.set(0,H,-L/2+6);scene.add(ceil);
+const left=plane(L,H,wallMat);left.rotation.y=Math.PI/2;left.position.set(-W/2,H/2,-L/2+6);scene.add(left);
+const right=plane(L,H,wallMat);right.rotation.y=-Math.PI/2;right.position.set(W/2,H/2,-L/2+6);scene.add(right);
+const end=plane(W,H,wallMat);end.position.set(0,H/2,-L+6);scene.add(end);
+const start=plane(W,H,wallMat);start.rotation.y=Math.PI;start.position.set(0,H/2,6);scene.add(start);
+scene.add(new THREE.AmbientLight(0x40382a,.55));
 
-<figure class="piece" style="--d:0.7s">
-<div class="lamp"></div><div class="cone"></div>
-<div class="frame"><img src="assets/galerie/gibbons.jpg" alt="Tendresse" loading="lazy"></div>
-<figcaption class="plaque"><b>Tendresse</b><span>Gibbons sous la cascade — Rémi Chauvin</span></figcaption>
-</figure>
+const loader=new THREE.TextureLoader();
+const lamps=[];
+const frameMat=new THREE.MeshStandardMaterial({color:0x1c1710,roughness:.4,metalness:.5});
+const goldMat=new THREE.MeshStandardMaterial({color:0xc9a45c,roughness:.3,metalness:.8,emissive:0x33240a});
 
-<figure class="piece" style="--d:1.4s">
-<div class="lamp"></div><div class="cone"></div>
-<div class="frame"><img src="assets/galerie/flamant.jpg" alt="Le flamant" loading="lazy"></div>
-<figcaption class="plaque"><b>Le flamant</b><span>Portrait dans l'ombre — Rémi Chauvin</span></figcaption>
-</figure>
+pieces.forEach((p,i)=>{
+  const side=i%2===0?-1:1;               // alterner gauche / droite
+  const z=-2-Math.floor(i/2)*9;          // 4 tableaux par mur
+  const g=new THREE.Group();
+  loader.load('assets/galerie/'+p[0],tex=>{
+    const ar=tex.image.width/tex.image.height;
+    const h=ar>=1?1.9:2.6, w=h*ar;
+    const frame=new THREE.Mesh(new THREE.BoxGeometry(w+.22,h+.22,.09),frameMat);
+    frame.castShadow=true;g.add(frame);
+    const trim=new THREE.Mesh(new THREE.BoxGeometry(w+.07,h+.07,.1),goldMat);g.add(trim);
+    const art=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:tex,roughness:.85}));
+    art.position.z=.06;g.add(art);
+    // lampe au-dessus du cadre
+    const bar=new THREE.Mesh(new THREE.BoxGeometry(Math.min(w,1.6),.05,.05),
+      new THREE.MeshBasicMaterial({color:0xffd98a}));
+    bar.position.set(0,h/2+.42,.34);g.add(bar);
+    const spot=new THREE.SpotLight(0xffd9a0,1.7,11,.62,.55,1.2);
+    spot.position.set(0,h/2+.5,.55);
+    spot.target.position.set(0,0,0);
+    spot.castShadow=true;
+    g.add(spot);g.add(spot.target);
+    lamps.push({spot,bar,base:1.7,seed:Math.random()*100});
+  });
+  g.position.set(side*(W/2-.12),2.55,z);
+  g.rotation.y=side<0?Math.PI/2:-Math.PI/2;
+  scene.add(g);
+});
 
-<figure class="piece" style="--d:2.1s">
-<div class="lamp"></div><div class="cone"></div>
-<div class="frame"><img src="assets/galerie/oies-lac.jpg" alt="Heure dorée" loading="lazy"></div>
-<figcaption class="plaque"><b>Heure dorée</b><span>Oies et canards au bord du lac — Rémi Chauvin</span></figcaption>
-</figure>
+// déplacement : z caméra + regard (yaw/pitch au glisser)
+let camZ=4.5,yaw=0,pitch=0,targetZ=4.5,keys={};
+const plaque=document.getElementById('plaque'),pt=document.getElementById('pt'),ps=document.getElementById('ps');
+function clampZ(){targetZ=Math.max(-L+9,Math.min(4.8,targetZ));}
+document.getElementById('fwd').onclick=()=>{targetZ-=4.5;clampZ();};
+document.getElementById('back').onclick=()=>{targetZ+=4.5;clampZ();};
+addEventListener('wheel',e=>{targetZ+=Math.sign(e.deltaY)*2.2;clampZ();});
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let drag=null;
+canvas.addEventListener('pointerdown',e=>drag={x:e.clientX,y:e.clientY});
+addEventListener('pointerup',()=>drag=null);
+addEventListener('pointermove',e=>{
+  if(!drag)return;
+  yaw-=(e.clientX-drag.x)*.0032;
+  pitch-=(e.clientY-drag.y)*.0026;
+  yaw=Math.max(-1.25,Math.min(1.25,yaw));
+  pitch=Math.max(-.45,Math.min(.45,pitch));
+  drag={x:e.clientX,y:e.clientY};
+});
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
 
-<figure class="piece" style="--d:2.8s">
-<div class="lamp"></div><div class="cone"></div>
-<div class="frame"><img src="assets/galerie/oie-sentinelle.jpg" alt="La sentinelle" loading="lazy"></div>
-<figcaption class="plaque"><b>La sentinelle</b><span>Contre-jour sur l'eau — Rémi Chauvin</span></figcaption>
-</figure>
-
-<figure class="piece" style="--d:3.5s">
-<div class="lamp"></div><div class="cone"></div>
-<div class="frame"><img src="assets/galerie/cavaliere.jpg" alt="Complicité" loading="lazy"></div>
-<figcaption class="plaque"><b>Complicité</b><span>Cavalière et son cheval — Rémi Chauvin</span></figcaption>
-</figure>
-
-<figure class="piece" style="--d:4.2s">
-<div class="lamp"></div><div class="cone"></div>
-<div class="frame"><img src="assets/galerie/podium.jpg" alt="Lumière de scène" loading="lazy"></div>
-<figcaption class="plaque"><b>Lumière de scène</b><span>Défilé, sourire sous les projecteurs — Rémi Chauvin</span></figcaption>
-</figure>
-
-<figure class="piece" style="--d:4.9s">
-<div class="lamp"></div><div class="cone"></div>
-<div class="frame"><img src="assets/galerie/marguerite.jpg" alt="Printemps" loading="lazy"></div>
-<figcaption class="plaque"><b>Printemps</b><span>Marguerite dans la prairie — Rémi Chauvin</span></figcaption>
-</figure>
-
-</main>
-<footer><p>Visites sur rendez-vous — <a href="https://remiproduction.fr">remiproduction.fr</a> · <a href="https://www.instagram.com/remi.prod">@remi.prod</a></p></footer>
+const clock=new THREE.Clock();
+function tick(){
+  requestAnimationFrame(tick);
+  const t=clock.getElapsedTime();
+  if(keys['arrowup']||keys['z']||keys['w']){targetZ-=.09;clampZ();}
+  if(keys['arrowdown']||keys['s']){targetZ+=.09;clampZ();}
+  if(keys['arrowleft']||keys['q']||keys['a'])yaw=Math.min(1.25,yaw+.02);
+  if(keys['arrowright']||keys['d'])yaw=Math.max(-1.25,yaw-.02);
+  camZ+=(targetZ-camZ)*.055;
+  camera.position.set(0,1.75,camZ);
+  camera.rotation.order='YXZ';
+  camera.rotation.y=yaw;camera.rotation.x=pitch;
+  // clignotement doux et aléatoire des lampes
+  lamps.forEach(l=>{
+    const n=Math.sin(t*23+l.seed)*Math.sin(t*7.3+l.seed*2);
+    const dip=(Math.sin(t*.9+l.seed)>0.985)?0.45:1;
+    l.spot.intensity=l.base*(0.94+0.06*n)*dip;
+    l.bar.material.color.setHSL(.1,.85,.72*dip+.1);
+  });
+  // plaque du tableau le plus proche
+  let best=null,bd=1e9;
+  pieces.forEach((p,i)=>{
+    const z=-2-Math.floor(i/2)*9,d=Math.abs(z-camZ);
+    if(d<bd){bd=d;best=p;}
+  });
+  if(best&&bd<4.6){pt.textContent=best[1];ps.textContent=best[2]+' — Rémi Chauvin';plaque.style.opacity=1;}
+  else plaque.style.opacity=0;
+  renderer.render(scene,camera);
+}
+tick();
+</script>
 </body>
 </html>
