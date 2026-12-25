@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galerie — Rémi Production</title>
+<meta name="description" content="Galerie photographique de Rémi Chauvin. Des images présentées comme des tableaux, dans le calme d'un musée.">
+<style>
+:root{--wall:#f4f1ea;--wall2:#ebe6da;--ink:#1a1815;--mut:#8a8378;--gold:#b08d4f;--frame:#141210}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,var(--wall),var(--wall2));color:var(--ink);font-family:Georgia,'Times New Roman',serif}
+a{color:inherit;text-decoration:none}
+header{text-align:center;padding:72px 20px 10px}
+.kicker{letter-spacing:5px;text-transform:uppercase;font-size:12px;color:var(--gold);font-family:Helvetica,Arial,sans-serif}
+h1{font-weight:400;font-size:clamp(42px,7vw,76px);margin:16px 0 8px;letter-spacing:1px}
+.sub{color:var(--mut);font-style:italic;font-size:18px;margin:0}
+.rule{width:64px;height:1px;background:var(--gold);margin:34px auto 0}
+.room{max-width:980px;margin:0 auto;padding:70px 24px 20px}
+.room-title{text-align:center;letter-spacing:4px;text-transform:uppercase;font-size:13px;color:var(--mut);font-family:Helvetica,Arial,sans-serif;margin-bottom:56px}
+.piece{margin:0 auto 110px;max-width:760px;text-align:center}
+.spot{height:90px;background:radial-gradient(ellipse 60% 100% at 50% 0%,rgba(255,214,140,.55),transparent 70%)}
+.frame{background:var(--frame);padding:14px;box-shadow:0 30px 60px rgba(20,18,16,.28),0 4px 14px rgba(20,18,16,.2)}
+.mat{background:#fbf9f4;padding:34px}
+.art{aspect-ratio:4/3;background:linear-gradient(160deg,#ddd5c4,#c9bfa9);display:flex;align-items:center;justify-content:center;color:#7d7462;font-style:italic;font-size:17px;overflow:hidden}
+.art img{width:100%;height:100%;object-fit:cover;display:block}
+.plaque{display:inline-block;margin-top:26px;background:#fbf9f4;border:1px solid #ddd4c2;padding:12px 26px;box-shadow:0 2px 8px rgba(20,18,16,.08)}
+.plaque b{display:block;font-weight:400;font-size:19px;letter-spacing:.5px}
+.plaque span{color:var(--mut);font-size:14px;font-style:italic}
+footer{text-align:center;padding:30px 20px 70px;color:var(--mut);font-style:italic}
+footer a{color:var(--gold)}
+@media(max-width:640px){.mat{padding:16px}.frame{padding:8px}}
+</style>
+</head>
+<body>
+<header>
+<div class="kicker">Rémi Production</div>
+<h1>La Galerie</h1>
+<p class="sub">Des photographies, présentées comme des tableaux.</p>
+<div class="rule"></div>
+</header>
+
+<main class="room">
+<div class="room-title">Salle I — Collection permanente</div>
+
+<!-- Pour ajouter une œuvre : dupliquer un bloc .piece, remplacer le contenu de .art par <img src="assets/galerie/nom.jpg" alt="..."> et remplir la plaque. -->
+
+<figure class="piece">
+<div class="spot"></div>
+<div class="frame"><div class="mat"><div class="art">Œuvre à venir</div></div></div>
+<figcaption class="plaque"><b>Sans titre n°1</b><span>Rémi Chauvin — photographie</span></figcaption>
+</figure>
+
+<figure class="piece">
+<div class="spot"></div>
+<div class="frame"><div class="mat"><div class="art">Œuvre à venir</div></div></div>
+<figcaption class="plaque"><b>Sans titre n°2</b><span>Rémi Chauvin — photographie</span></figcaption>
+</figure>
+
+<figure class="piece">
+<div class="spot"></div>
+<div class="frame"><div class="mat"><div class="art">Œuvre à venir</div></div></div>
+<figcaption class="plaque"><b>Sans titre n°3</b><span>Rémi Chauvin — photographie</span></figcaption>
+</figure>
+</main>
+
+<footer>
+<p>Visites sur rendez-vous — <a href="https://remiproduction.fr">remiproduction.fr</a> · <a href="https://www.instagram.com/remi.prod">@remi.prod</a></p>
+</footer>
+</body>
+</html>
