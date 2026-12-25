@@ -21,6 +21,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#050505;color:#f2ead9;
 #controls button{background:rgba(16,14,10,.88);color:#f2ead9;border:1px solid #4a3f27;border-radius:999px;padding:13px 22px;font-size:15px;font-family:Georgia,serif;cursor:pointer}
 #controls button:active,#controls button.on{background:#c9a45c;color:#111}
 #hint{position:fixed;bottom:80px;left:0;right:0;text-align:center;color:#8f8672;font-size:13px;font-style:italic;pointer-events:none;text-shadow:0 1px 8px #000}
+#joy{position:fixed;left:22px;bottom:92px;width:124px;height:124px;border-radius:50%;border:1px solid rgba(201,164,92,.65);background:rgba(16,14,10,.45);touch-action:none;z-index:4}
+#stick{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8cf96,#c9a45c 60%,#8a6c33);transform:translate(-50%,-50%);box-shadow:0 4px 14px rgba(0,0,0,.6)}
 #loader{position:fixed;inset:0;background:#050505;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .8s;z-index:5}
 #loader .k{letter-spacing:5px;text-transform:uppercase;font-size:11px;color:#c9a45c;font-family:Helvetica,Arial,sans-serif}
 #loader h1{margin:0;font-weight:400;font-size:40px}
@@ -32,7 +34,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#050505;color:#f2ead9;
 <div id="vignette"></div>
 <div id="hud"><div class="k">Rémi Production</div><h1>La Galerie</h1><p>Des photographies, éclairées comme des tableaux dans le noir.</p></div>
 <div id="plaque"><b id="pt"></b><span id="ps"></span></div>
-<div id="hint">Glissez pour regarder · touchez un tableau pour vous en approcher</div>
+<div id="hint">Joystick pour avancer · glissez à droite pour regarder · touchez un tableau</div>
+<div id="joy"><div id="stick"></div></div>
 <div id="controls"><button id="back">← Reculer</button><button id="tour">▶ Visite guidée</button><button id="music">🎸 Musique d'ambiance</button><button id="fwd">Avancer →</button></div>
 <div id="loader"><div class="k">Rémi Production</div><h1>La Galerie</h1><p>On allume les lampes…</p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -86,17 +89,52 @@ const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.25;
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x050505);
 scene.fog=new THREE.Fog(0x050505,16,40);
 const camera=new THREE.PerspectiveCamera(62,1,0.1,120);
 
 const W=10,H=5.6,Z0=6,L=Z0-cursor+2;
-const wallMat=new THREE.MeshStandardMaterial({color:0x161310,roughness:.95});
-const panelMat=new THREE.MeshStandardMaterial({color:0x1d1913,roughness:.9});
-const floorMat=new THREE.MeshStandardMaterial({color:0x0c0b09,roughness:.18,metalness:.45});
+
+function procTexture(kind){
+  const cv=document.createElement('canvas');cv.width=cv.height=512;
+  const x=cv.getContext('2d');
+  if(kind==='marble'){
+    x.fillStyle='#171512';x.fillRect(0,0,512,512);
+    for(let i=0;i<70;i++){x.strokeStyle=`rgba(201,164,92,${.04+Math.random()*.12})`;
+      x.lineWidth=.6+Math.random()*1.6;x.beginPath();
+      let px=Math.random()*512,py=0;x.moveTo(px,py);
+      while(py<512){py+=30+Math.random()*50;px+=(Math.random()-.5)*70;x.lineTo(px,py);}x.stroke();}
+    x.strokeStyle='rgba(0,0,0,.7)';x.lineWidth=3;
+    x.strokeRect(0,0,512,512);x.beginPath();x.moveTo(256,0);x.lineTo(256,512);x.moveTo(0,256);x.lineTo(512,256);x.stroke();
+  }else if(kind==='wood'){
+    x.fillStyle='#2a1c10';x.fillRect(0,0,512,512);
+    for(let i=0;i<130;i++){x.strokeStyle=`rgba(${90+Math.random()*70},${55+Math.random()*40},25,${.12+Math.random()*.25})`;
+      x.lineWidth=1+Math.random()*3;const y=Math.random()*512;
+      x.beginPath();x.moveTo(0,y);
+      for(let px=0;px<=512;px+=64)x.lineTo(px,y+Math.sin(px*.02+i)*4);x.stroke();}
+  }else{
+    x.fillStyle='#1a1712';x.fillRect(0,0,512,512);
+    for(let i=0;i<9000;i++){x.fillStyle=`rgba(255,235,200,${Math.random()*.05})`;
+      x.fillRect(Math.random()*512,Math.random()*512,1.6,1.6);}
+    for(let i=0;i<40;i++){x.strokeStyle=`rgba(201,164,92,${.03+Math.random()*.05})`;
+      x.strokeRect(Math.random()*512,Math.random()*512,60+Math.random()*140,60+Math.random()*140);}
+  }
+  const t=new THREE.CanvasTexture(cv);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.encoding=THREE.sRGBEncoding;
+  return t;
+}
+const marbleTex=procTexture('marble');marbleTex.repeat.set(4,26);
+const woodTex=procTexture('wood');woodTex.repeat.set(3,1);
+const wallTex=procTexture('wall');wallTex.repeat.set(18,2);
+const wallMat=new THREE.MeshStandardMaterial({map:wallTex,color:0xb8ab90,roughness:.92});
+const panelMat=new THREE.MeshStandardMaterial({map:wallTex,color:0x8f8268,roughness:.88});
+const floorMat=new THREE.MeshStandardMaterial({map:marbleTex,color:0xcfc4ae,roughness:.12,metalness:.55});
 const goldMat=new THREE.MeshStandardMaterial({color:0xc9a45c,roughness:.3,metalness:.85,emissive:0x2a1e08});
-const darkWood=new THREE.MeshStandardMaterial({color:0x241a10,roughness:.6});
+const darkWood=new THREE.MeshStandardMaterial({map:woodTex,color:0xa88a68,roughness:.5});
 function plane(w,h,mat){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.receiveShadow=true;return m;}
 function box(w,h,d,mat,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;}
 
@@ -109,7 +147,8 @@ const left=plane(L,H,wallMat);left.rotation.y=Math.PI/2;left.position.set(-W/2,H
 const right=plane(L,H,wallMat);right.rotation.y=-Math.PI/2;right.position.set(W/2,H/2,-L/2+Z0);scene.add(right);
 const end=plane(W,H,panelMat);end.position.set(0,H/2,-L+Z0);scene.add(end);
 const start=plane(W,H,wallMat);start.rotation.y=Math.PI;start.position.set(0,H/2,Z0);scene.add(start);
-scene.add(new THREE.AmbientLight(0x453a28,.6));
+scene.add(new THREE.AmbientLight(0x6b5c40,.95));
+scene.add(new THREE.HemisphereLight(0x8a764f,0x14100a,.5));
 
 // panneaux muraux, plinthes, corniches, colonnes, poutres
 for(const side of[-1,1]){
@@ -170,7 +209,7 @@ pieces.forEach((p,i)=>{
   const z=p.z;
   const g=new THREE.Group();
   loader.load('assets/galerie/'+p.file,tex=>{
-    tex.anisotropy=8;
+    tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
     const ar=tex.image.width/tex.image.height;
     const h=ar>=1?2.0:2.8, w=h*ar;
     const frame=new THREE.Mesh(new THREE.BoxGeometry(w+.3,h+.3,.12),
@@ -180,8 +219,9 @@ pieces.forEach((p,i)=>{
     const mat2=new THREE.Mesh(new THREE.PlaneGeometry(w+.04,h+.04),
       new THREE.MeshStandardMaterial({color:0xf3ecdc,roughness:.9}));
     mat2.position.z=.07;g.add(mat2);
+    tex.encoding=THREE.sRGBEncoding;
     const art=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
-      new THREE.MeshStandardMaterial({map:tex,roughness:.8}));
+      new THREE.MeshBasicMaterial({map:tex}));
     art.position.z=.085;art.userData={z,side};g.add(art);artMeshes.push(art);
     // plaque dorée sous le tableau
     const plaque3d=new THREE.Mesh(new THREE.BoxGeometry(.85,.24,.03),goldMat);
@@ -203,7 +243,7 @@ pieces.forEach((p,i)=>{
     spot.castShadow=true;spot.shadow.mapSize.set(1024,1024);
     g.add(spot);g.add(spot.target);
     lamps.push({spot,bar,cone,base:1.85,seed:Math.random()*100});
-    if(++loaded===pieces.length){
+    if(++loaded>=pieces.length){
       const l=document.getElementById('loader');
       l.style.opacity=0;setTimeout(()=>l.remove(),850);
     }
@@ -298,6 +338,25 @@ addEventListener('pointermove',e=>{
   targetYaw=null;stopTour();
   drag={x:e.clientX,y:e.clientY};
 });
+
+// joystick virtuel (mobile) : avant/arrière + rotation
+let joyVec={x:0,y:0};
+const joyEl=document.getElementById('joy'),stickEl=document.getElementById('stick');
+let joyId=null;
+function joyMove(e){
+  const r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);
+  const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}
+  joyVec={x:dx,y:dy};
+  stickEl.style.transform=`translate(calc(-50% + ${dx*36}px),calc(-50% + ${dy*36}px))`;
+}
+joyEl.addEventListener('pointerdown',e=>{joyId=e.pointerId;joyEl.setPointerCapture(joyId);stopTour();joyMove(e);e.preventDefault();});
+joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e);});
+function joyEnd(e){if(e.pointerId===joyId){joyId=null;joyVec={x:0,y:0};
+  stickEl.style.transform='translate(-50%,-50%)';}}
+joyEl.addEventListener('pointerup',joyEnd);
+joyEl.addEventListener('pointercancel',joyEnd);
+
 function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
 addEventListener('resize',resize);resize();
 
@@ -351,7 +410,9 @@ function tick(){
     }else{targetZ=4.6;targetYaw=0;}
     clampZ();
   }
-  camZ+=(targetZ-camZ)*.045;
+  if(joyVec.y||joyVec.x){targetZ+=joyVec.y*.16;yaw-=joyVec.x*.028;
+    yaw=Math.max(-1.35,Math.min(1.35,yaw));clampZ();}
+  camZ+=(targetZ-camZ)*.09;
   if(targetYaw!==null)yaw+=(targetYaw-yaw)*.04;
   camera.position.set(0,1.78+Math.sin(t*1.4)*.012,camZ);
   camera.rotation.order='YXZ';
