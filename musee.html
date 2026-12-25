@@ -37,23 +37,49 @@ html,body{margin:0;height:100%;overflow:hidden;background:#050505;color:#f2ead9;
 <div id="loader"><div class="k">Rémi Production</div><h1>La Galerie</h1><p>On allume les lampes…</p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const pieces=[
- ["pelican.jpg","Éclaboussures","Pélican, noir et blanc",0],
- ["gibbons.jpg","Tendresse","Gibbons sous la cascade",0],
- ["flamant.jpg","Le flamant","Portrait dans l'ombre",0],
- ["oies-lac.jpg","Heure dorée","Oies et canards au bord du lac",0],
- ["oie-sentinelle.jpg","La sentinelle","Contre-jour sur l'eau",0],
- ["marguerite.jpg","Printemps","Marguerite dans la prairie",1]
+const roomsData=[
+ {name:"Salle I",theme:"Animaux",pieces:[
+  ["pelican.jpg","Éclaboussures","Pélican, noir et blanc"],
+  ["gibbons.jpg","Tendresse","Gibbons sous la cascade"],
+  ["flamant.jpg","Le flamant","Portrait dans l'ombre"],
+  ["oies-lac.jpg","Heure dorée","Oies et canards au bord du lac"],
+  ["oie-sentinelle.jpg","La sentinelle","Contre-jour sur l'eau"],
+  ["zoo-perroquet.jpg","Perroquet gris du Gabon","Zoo de la Boissière du Doré"],
+  ["zoo-saimiris.jpg","Saïmiris","Zoo de la Boissière du Doré"],
+  ["zoo-oiseaux.jpg","Oiseaux","Zoo de la Boissière du Doré"]]},
+ {name:"Salle II",theme:"Portrait",pieces:[
+  ["portrait-nantes.jpg","Balade à Nantes","Shooting portrait"],
+  ["portrait-aiko.jpg","Shooting avec Aïko","Portrait"],
+  ["portrait-loulou.jpg","Portrait","Shooting"],
+  ["portrait-noemie.jpg","Portrait","Shooting avec Noémie"]]},
+ {name:"Salle III",theme:"Sport",pieces:[
+  ["sport-derby.jpg","Derby cross","Machecoul"],
+  ["sport-foot.jpg","Joueuses U18","FC Bourgneuf"],
+  ["sport-motocross.jpg","Motocross","Fresnay en Retz"],
+  ["sport-moto.jpg","Motocross","Fresnay en Retz"]]},
+ {name:"Salle IV",theme:"Événements",pieces:[
+  ["event-twirling.jpg","Gala de Twirling","Paulx"],
+  ["event-mariage.jpg","Mariage","Reportage"],
+  ["event-gala.jpg","Gala de Twirling","Paulx"],
+  ["event-mariage2.jpg","Mariage","Reportage"]]},
+ {name:"Salle V",theme:"Nature",pieces:[
+  ["marguerite.jpg","Printemps","Marguerite dans la prairie"]]}
 ];
-const rooms=[
- {name:"Salle I — Animaux",z0:6,z1:-24},
- {name:"Salle II — Nature",z0:-24,z1:-46}
-];
-const pieceZ=p=>p[3]===0?-2.5-pieces.filter(q=>q[3]===0).indexOf(p)*0:0;
-function zOf(i){const p=pieces[i];const inRoom=pieces.slice(0,i).filter(q=>q[3]===p[3]).length;
-  return rooms[p[3]].z0-8.5-Math.floor(inRoom/2)*9;}
-function sideOf(i){const p=pieces[i];const inRoom=pieces.slice(0,i).filter(q=>q[3]===p[3]).length;
-  return inRoom%2===0?-1:1;}
+// géométrie des salles : longueur selon le nombre de tableaux
+const ZSTART=6,ROOM_GAP=7;
+let cursor=ZSTART;
+roomsData.forEach(r=>{
+  r.z0=cursor;
+  r.len=9+Math.ceil(r.pieces.length/2)*ROOM_GAP;
+  r.z1=r.z0-r.len;
+  cursor=r.z1;
+});
+const pieces=[];
+roomsData.forEach((r,ri)=>r.pieces.forEach((p,pi)=>{
+  pieces.push({file:p[0],title:p[1],sub:p[2],room:ri,
+    side:pi%2===0?-1:1,z:r.z0-7-Math.floor(pi/2)*ROOM_GAP});
+}));
+const zOf=i=>pieces[i].z, sideOf=i=>pieces[i].side;
 const canvas=document.getElementById('c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -64,7 +90,7 @@ scene.background=new THREE.Color(0x050505);
 scene.fog=new THREE.Fog(0x050505,16,40);
 const camera=new THREE.PerspectiveCamera(62,1,0.1,120);
 
-const W=10,H=5.6,L=52,Z0=6;
+const W=10,H=5.6,Z0=6,L=Z0-cursor+2;
 const wallMat=new THREE.MeshStandardMaterial({color:0x161310,roughness:.95});
 const panelMat=new THREE.MeshStandardMaterial({color:0x1d1913,roughness:.9});
 const floorMat=new THREE.MeshStandardMaterial({color:0x0c0b09,roughness:.18,metalness:.45});
@@ -88,7 +114,7 @@ scene.add(new THREE.AmbientLight(0x453a28,.6));
 for(const side of[-1,1]){
   box(.08,.28,L,darkWood,side*(W/2-.04),.14,-L/2+Z0);
   box(.1,.16,L,goldMat,side*(W/2-.05),H-.35,-L/2+Z0);
-  for(let i=0;i<5;i++){
+  for(let i=0;2-i*9>cursor;i++){
     const z=2-i*9;
     const p=plane(6.4,3.9,panelMat);
     p.rotation.y=side<0?Math.PI/2:-Math.PI/2;
@@ -100,16 +126,16 @@ for(const side of[-1,1]){
     box(.85,.22,.85,darkWood,side*(W/2-.55),.11,z+2);
   }
 }
-for(let i=0;i<6;i++)box(W,.22,.3,darkWood,0,H-.11,4-i*7.5);
+for(let z=4;z>cursor;z-=7.5)box(W,.22,.3,darkWood,0,H-.11,z);
 // bancs au centre
-for(const z of[-7,-16,-33]){
+for(let z=-8;z>cursor+6;z-=16){
   box(2.4,.14,.75,darkWood,0,.52,z);
   box(2.1,.08,.6,new THREE.MeshStandardMaterial({color:0x3a0d12,roughness:.9}),0,.63,z);
   for(const dx of[-1,1])box(.12,.46,.6,goldMat,dx,.23,z);
 }
 // lustres suspendus
 const chandeliers=[];
-for(const z of[-2,-11,-20,-29,-38]){
+for(let z=-2;z>cursor+4;z-=9){
   const g=new THREE.Group();
   const rod=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,1.1,8),goldMat);
   rod.position.y=-.55;g.add(rod);
@@ -139,10 +165,10 @@ const loader=new THREE.TextureLoader();
 const lamps=[],artMeshes=[];
 let loaded=0;
 pieces.forEach((p,i)=>{
-  const side=sideOf(i);
-  const z=zOf(i);
+  const side=p.side;
+  const z=p.z;
   const g=new THREE.Group();
-  loader.load('assets/galerie/'+p[0],tex=>{
+  loader.load('assets/galerie/'+p.file,tex=>{
     tex.anisotropy=8;
     const ar=tex.image.width/tex.image.height;
     const h=ar>=1?2.0:2.8, w=h*ar;
@@ -217,38 +243,23 @@ function sign(lines,w,h,x,y,z,ry,big){
 }
 const coords=["Rémi Chauvin","Créateur audiovisuel — Vendée / Loire-Atlantique",
  "@remi.prod","remiproduction.fr","remichauvinproduction@gmail.com","07 50 03 56 31"];
-// cloison entre salle I et II avec ouverture centrale
-box(3.4,H,.25,panelMat,-(W/2-1.7),H/2,-24);
-box(3.4,H,.25,panelMat,(W/2-1.7),H/2,-24);
-box(3.2,1.5,.25,panelMat,0,H-.75,-24);
-box(3.3,.12,.3,goldMat,0,H-1.55,-24);
-// enseigne salle I (mur du fond de l'entrée, visible en se retournant) + au-dessus de l'ouverture
-sign(["Salle I","Animaux"],3.4,2.1,0,3.1,-23.8,0,true);
-sign(coords,3.6,2.25,-3.3,2.6,-23.8,0,false);
-// enseigne salle II + coordonnées au fond
-sign(["Salle II","Nature"],3.4,2.1,0,3.1,-45.8,0,true);
-sign(coords,4.2,2.6,0,2.2,-45.85,0,false);
-// cadres vides en salle II pour les prochains shootings nature
-for(const [sx,zz] of [[1,-33],[-1,-38.5],[1,-42]]){
-  const g=new THREE.Group();
-  const fr=new THREE.Mesh(new THREE.BoxGeometry(2.5,1.8,.12),
-    new THREE.MeshStandardMaterial({color:0x191309,roughness:.35,metalness:.55}));
-  g.add(fr);
-  const inner=new THREE.Mesh(new THREE.PlaneGeometry(2.25,1.55),
-    new THREE.MeshStandardMaterial({map:textTexture(["Prochain","shooting"],false),roughness:.9}));
-  inner.position.z=.07;g.add(inner);
-  const bar=new THREE.Mesh(new THREE.BoxGeometry(1.4,.055,.055),
-    new THREE.MeshBasicMaterial({color:0xffd98a}));
-  bar.position.set(0,1.25,.42);g.add(bar);
-  const spot=new THREE.SpotLight(0xffd9a0,1.4,11,.66,.55,1.15);
-  spot.position.set(0,1.35,.65);spot.target.position.set(0,0,0);
-  g.add(spot);g.add(spot.target);
-  lamps.push({spot,bar,cone:{material:{opacity:0}},base:1.4,seed:Math.random()*100});
-  g.position.set(sx*(W/2-.14),2.6,zz);
-  g.rotation.y=sx<0?Math.PI/2:-Math.PI/2;
-  scene.add(g);
-}
-
+// cloisons + enseigne + coordonnées à la fin de chaque salle
+roomsData.forEach((r,ri)=>{
+  const zend=r.z1;
+  if(ri<roomsData.length-1){
+    box(3.4,H,.25,panelMat,-(W/2-1.7),H/2,zend);
+    box(3.4,H,.25,panelMat,(W/2-1.7),H/2,zend);
+    box(3.2,1.5,.25,panelMat,0,H-.75,zend);
+    box(3.3,.12,.3,goldMat,0,H-1.55,zend);
+    sign([r.name,r.theme],3.2,2,0,3.35,zend+.2,0,true);
+    sign(coords,3.4,2.1,-3.35,2.3,zend+.2,0,false);
+    const nxt=roomsData[ri+1];
+    sign([nxt.name,nxt.theme],3.2,2,0,3.35,zend-.2,Math.PI,true);
+  }else{
+    sign([r.name,r.theme],3.4,2.1,0,3.6,zend+1.8,0,true);
+    sign(coords,4.4,2.7,0,1.9,zend+1.8,0,false);
+  }
+});
 // navigation
 let camZ=4.6,yaw=0,pitch=0,targetZ=4.6,targetYaw=null,keys={},tour=false,tourT=0;
 const plaque=document.getElementById('plaque'),pt=document.getElementById('pt'),ps=document.getElementById('ps');
@@ -360,10 +371,10 @@ function tick(){
   dust.position.y=Math.sin(t*.25)*.06;
   let best=null,bd=1e9;
   pieces.forEach((p,i)=>{
-    const z=zOf(i),d=Math.abs(z-camZ);
+    const z=pieces[i].z,d=Math.abs(z-camZ);
     if(d<bd){bd=d;best=p;}
   });
-  if(best&&bd<4.8){pt.textContent=best[1];ps.textContent=best[2]+' — Rémi Chauvin';plaque.style.opacity=1;}
+  if(best&&bd<4.8){pt.textContent=best.title;ps.textContent=best.sub+' — Rémi Chauvin';plaque.style.opacity=1;}
   else plaque.style.opacity=0;
   renderer.render(scene,camera);
 }
