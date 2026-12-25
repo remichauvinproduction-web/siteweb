@@ -1,696 +1,301 @@
-<!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>La Galerie 3D — Rémi Production</title>
-<meta name="description" content="Visitez la galerie photographique de Rémi Chauvin en 3D : des tableaux éclairés dans le noir.">
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Galerie — Rémi Production</title>
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#050505;color:#f2ead9;font-family:Georgia,serif}
-#c{position:fixed;inset:0;display:block;touch-action:none}
-#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.75) 100%)}
-#hud{position:fixed;top:14px;left:50%;transform:translateX(-50%);text-align:center;padding:12px 30px 10px;pointer-events:none;background:rgba(12,10,7,.55);border:1px solid rgba(201,164,92,.35);border-radius:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);white-space:nowrap}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#e9dfc9;font-family:Georgia,'Times New Roman',serif;color:#241c10}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:none}
+#hud{position:fixed;top:14px;left:50%;transform:translateX(-50%);text-align:center;padding:12px 30px 10px;pointer-events:none;background:rgba(20,15,8,.62);border:1px solid rgba(201,164,92,.45);border-radius:18px;backdrop-filter:blur(10px);white-space:nowrap;color:#f6eeda;z-index:3}
 #hud .k{letter-spacing:5px;text-transform:uppercase;font-size:10px;color:#c9a45c;font-family:Helvetica,Arial,sans-serif}
-#hud h1{margin:2px 0 0;font-weight:400;font-size:clamp(22px,4.5vw,34px);line-height:1.05}
+#hud h1{margin:2px 0 0;font-weight:400;font-size:clamp(22px,4.5vw,34px)}
 #hud p{margin:2px 0 0;color:#cfc3a5;font-style:italic;font-size:12.5px}
-#plaque{position:fixed;left:50%;bottom:118px;transform:translateX(-50%) translateY(8px);background:rgba(12,10,7,.72);border:1px solid rgba(201,164,92,.55);border-radius:14px;padding:10px 28px;text-align:center;opacity:0;transition:all .4s;pointer-events:none;max-width:92vw;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#plaque{position:fixed;left:50%;bottom:118px;transform:translateX(-50%) translateY(8px);background:rgba(20,15,8,.78);border:1px solid rgba(201,164,92,.6);border-radius:14px;padding:10px 28px;text-align:center;opacity:0;transition:all .4s;pointer-events:none;max-width:92vw;color:#f6eeda;z-index:3}
 #plaque.show{opacity:1;transform:translateX(-50%) translateY(0)}
-#plaque b{display:block;font-weight:400;font-size:19px;color:#f6eeda}
+#plaque b{display:block;font-weight:400;font-size:19px}
 #plaque span{color:#c9b98f;font-style:italic;font-size:13px}
-#dock{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:8px;padding:8px;background:rgba(12,10,7,.6);border:1px solid rgba(201,164,92,.35);border-radius:999px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 14px 36px rgba(0,0,0,.55);max-width:96vw}
-#dock button{background:transparent;color:#f2ead9;border:1px solid transparent;border-radius:999px;padding:12px 18px;font-size:15px;font-family:Georgia,serif;cursor:pointer;white-space:nowrap;transition:all .2s}
+#dock{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:8px;padding:8px;background:rgba(20,15,8,.65);border:1px solid rgba(201,164,92,.4);border-radius:999px;backdrop-filter:blur(12px);max-width:96vw;z-index:3}
+#dock button{background:transparent;color:#f2ead9;border:0;border-radius:999px;padding:12px 18px;font-size:15px;font-family:Georgia,serif;cursor:pointer;white-space:nowrap}
 #dock button:active{transform:scale(.96)}
 #dock button.on{background:linear-gradient(180deg,#e8cf96,#c9a45c);color:#171207;font-weight:bold}
-#hint{position:fixed;top:calc(14px + 92px);left:50%;transform:translateX(-50%);color:#e6dcc4;font-size:12.5px;font-style:italic;pointer-events:none;background:rgba(12,10,7,.45);padding:6px 16px;border-radius:999px;white-space:nowrap;backdrop-filter:blur(8px)}
-#joy{position:fixed;left:20px;bottom:104px;width:152px;height:152px;border-radius:50%;border:1px solid rgba(201,164,92,.65);background:radial-gradient(circle,rgba(201,164,92,.08),rgba(16,14,10,.5));touch-action:none;z-index:4;box-shadow:inset 0 0 30px rgba(0,0,0,.6),0 10px 26px rgba(0,0,0,.45)}
-#joy:before{content:"▲";position:absolute;top:8px;left:50%;transform:translateX(-50%);color:rgba(201,164,92,.8);font-size:13px}
-#joy:after{content:"▼";position:absolute;bottom:8px;left:50%;transform:translateX(-50%);color:rgba(201,164,92,.8);font-size:13px}
-#stick{position:absolute;left:50%;top:50%;width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f3dfae,#c9a45c 60%,#8a6c33);transform:translate(-50%,-50%);box-shadow:0 6px 18px rgba(0,0,0,.65);border:1px solid rgba(255,240,200,.6)}
-#loader{position:fixed;inset:0;background:radial-gradient(ellipse at center,#1c1710,#050505 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .8s;z-index:5}
+#hint{position:fixed;top:112px;left:50%;transform:translateX(-50%);color:#f6eeda;font-size:12.5px;font-style:italic;pointer-events:none;background:rgba(20,15,8,.5);padding:6px 16px;border-radius:999px;white-space:nowrap;z-index:3}
+#joy{position:fixed;left:20px;bottom:104px;width:152px;height:152px;border-radius:50%;border:1px solid rgba(201,164,92,.7);background:radial-gradient(circle,rgba(201,164,92,.1),rgba(20,15,8,.45));touch-action:none;z-index:4}
+#joy:before{content:"▲";position:absolute;top:8px;left:50%;transform:translateX(-50%);color:rgba(230,205,150,.9);font-size:13px}
+#joy:after{content:"▼";position:absolute;bottom:8px;left:50%;transform:translateX(-50%);color:rgba(230,205,150,.9);font-size:13px}
+#stick{position:absolute;left:50%;top:50%;width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f3dfae,#c9a45c 60%,#8a6c33);transform:translate(-50%,-50%);box-shadow:0 6px 18px rgba(0,0,0,.5)}
+#loader{position:fixed;inset:0;background:radial-gradient(ellipse at center,#2a2114,#0d0a06 78%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .8s;z-index:5;color:#f6eeda}
 #loader .k{letter-spacing:5px;text-transform:uppercase;font-size:11px;color:#c9a45c;font-family:Helvetica,Arial,sans-serif}
 #loader h1{margin:0;font-weight:400;font-size:44px}
 #loader p{color:#b8ae97;font-style:italic;margin:0}
 #barwrap{width:min(320px,78vw);height:6px;border:1px solid #4a3f27;border-radius:99px;overflow:hidden;background:#171410}
-#bar{height:100%;width:0%;background:linear-gradient(90deg,#8a6c33,#ffd98a);border-radius:99px;transition:width .25s}
+#bar{height:100%;width:0%;background:linear-gradient(90deg,#8a6c33,#ffd98a);transition:width .25s}
 #loadpct{color:#c9a45c;font-size:14px;letter-spacing:2px}
-@media(max-width:640px){#hud p{display:none}#hint{top:calc(14px + 74px);font-size:11.5px}#dock button{padding:11px 13px;font-size:14px}}
-</style>
-</head>
-<body>
+@media(max-width:640px){#hud p{display:none}#hint{top:88px;font-size:11.5px}#dock button{padding:11px 13px;font-size:14px}}
+</style></head><body>
 <canvas id="c"></canvas>
-<div id="vignette"></div>
-<div id="hud"><div class="k">Rémi Production</div><h1>La Galerie</h1><p>Des photographies, éclairées comme des tableaux dans le noir.</p></div>
-<div id="plaque"><b id="pt"></b><span id="ps"></span></div>
+<div id="hud"><div class="k">Rémi Production</div><h1>La Galerie</h1><p>56 tableaux · 5 salles · Vendée / Loire-Atlantique</p></div>
 <div id="hint">Joystick pour avancer · glissez à droite pour regarder · touchez un tableau</div>
+<div id="plaque"><b id="pt"></b><span id="ps"></span></div>
 <div id="joy"><div id="stick"></div></div>
-<div id="dock"><button id="back">← Reculer</button><button id="tour">▶ Visite guidée</button><button id="music">🎸 Musique d'ambiance</button><button id="fwd">Avancer →</button></div>
-<div id="loader"><div class="k">Rémi Production</div><h1>La Galerie</h1><p>On allume les lampes…</p><div id="barwrap"><div id="bar"></div></div><div id="loadpct">0 %</div></div>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module">
-import * as THREE from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-const roomsData=[
- {
-  "name": "Salle I",
-  "theme": "Animaux",
-  "pieces": [
-   [
-    "pelican.jpg",
-    "Éclaboussures",
-    "Pélican, noir et blanc"
-   ],
-   [
-    "gibbons.jpg",
-    "Tendresse",
-    "Gibbons sous la cascade"
-   ],
-   [
-    "flamant.jpg",
-    "Le flamant",
-    "Portrait dans l'ombre"
-   ],
-   [
-    "oies-lac.jpg",
-    "Heure dorée",
-    "Oies et canards au bord du lac"
-   ],
-   [
-    "oie-sentinelle.jpg",
-    "La sentinelle",
-    "Contre-jour sur l'eau"
-   ],
-   [
-    "post-01.jpg",
-    "Perroquet gris du Gabon",
-    "Zoo de la Boissière du Doré"
-   ],
-   [
-    "post-08.jpg",
-    "Zoo — @anyssa.ba",
-    "Zoo de la Boissière du Doré"
-   ],
-   [
-    "post-09.jpg",
-    "Zoo — @anyssa.ba",
-    "Zoo de la Boissière du Doré"
-   ],
-   [
-    "post-10.jpg",
-    "Zoo — @anyssa.ba",
-    "Zoo de la Boissière du Doré"
-   ],
-   [
-    "post-11.jpg",
-    "Oiseaux — @anyssa.ba",
-    "Zoo de la Boissière du Doré"
-   ],
-   [
-    "post-12.jpg",
-    "Oiseaux — @anyssa.ba",
-    "Zoo de la Boissière du Doré"
-   ],
-   [
-    "post-13.jpg",
-    "Oiseaux — @anyssa.ba",
-    "Zoo de la Boissière du Doré"
-   ],
-   [
-    "post-14.jpg",
-    "Singes — @anyssa.ba",
-    "Zoo de la Boissière du Doré"
-   ],
-   [
-    "post-15.jpg",
-    "Saïmiris — @anyssa.ba",
-    "Zoo de la Boissière du Doré"
-   ],
-   [
-    "post-16.jpg",
-    "Volatiles colorés — @anyssa.ba",
-    "Zoo de la Boissière du Doré"
-   ]
-  ]
- },
- {
-  "name": "Salle II",
-  "theme": "Portrait",
-  "pieces": [
-   [
-    "cavaliere.jpg",
-    "Complicité — @grnr_noemie",
-    "Cavalière et son cheval"
-   ],
-   [
-    "post-03.jpg",
-    "Shooting avec Aïko — @oceanne.gr",
-    "Shooting portrait"
-   ],
-   [
-    "post-07.jpg",
-    "Portrait — @loulou_mdjk",
-    "Shooting portrait"
-   ],
-   [
-    "post-17.jpg",
-    "Shooting — @grnr_noemie",
-    "Shooting portrait"
-   ],
-   [
-    "post-18.jpg",
-    "Portrait — @noemie___grn_",
-    "Shooting portrait"
-   ],
-   [
-    "post-19.jpg",
-    "Balade à Nantes — @anyssa.ba",
-    "Shooting portrait"
-   ],
-   [
-    "post-20.jpg",
-    "Balade à Nantes — @anyssa.ba",
-    "Shooting portrait"
-   ],
-   [
-    "post-21.jpg",
-    "Sortie à Nantes — @anyssa.ba",
-    "Shooting portrait"
-   ],
-   [
-    "post-22.jpg",
-    "Ambassadrice équestre — @grnr_noemie",
-    "Shooting portrait"
-   ],
-   [
-    "post-24.jpg",
-    "Mobylette 103 — @thibaut_by_103",
-    "Shooting portrait"
-   ],
-   [
-    "post-27.jpg",
-    "Portrait duo — @noemie___grn_",
-    "Shooting portrait"
-   ],
-   [
-    "post-31.jpg",
-    "Équestre — @heloise_crst",
-    "Shooting portrait"
-   ],
-   [
-    "post-32.jpg",
-    "Portrait — @l__dnd",
-    "Shooting portrait"
-   ],
-   [
-    "post-33.jpg",
-    "Portrait — @marilou_jumping0",
-    "Shooting portrait"
-   ],
-   [
-    "post-35.jpg",
-    "Équestre — @noemie__jumpp",
-    "Shooting portrait"
-   ],
-   [
-    "post-38.jpg",
-    "Équestre — @noemie__jumpp",
-    "Shooting portrait"
-   ],
-   [
-    "post-39.jpg",
-    "Portrait — @leliaaa_prv",
-    "Shooting portrait"
-   ],
-   [
-    "post-43.jpg",
-    "Marilou — @loulou_mdjk",
-    "Shooting portrait"
-   ],
-   [
-    "post-47.jpg",
-    "Portrait",
-    "Shooting portrait"
-   ],
-   [
-    "post-48.jpg",
-    "Portrait — @marilou_jumping0",
-    "Shooting portrait"
-   ]
-  ]
- },
- {
-  "name": "Salle III",
-  "theme": "Sport",
-  "pieces": [
-   [
-    "post-23.jpg",
-    "Motocross — @malik__bethuys",
-    "Fresnay en Retz"
-   ],
-   [
-    "post-25.jpg",
-    "Derby cross",
-    "Machecoul"
-   ],
-   [
-    "post-26.jpg",
-    "UBG",
-    "Équestre"
-   ],
-   [
-    "post-28.jpg",
-    "Basket — @elia_lgp",
-    "Match"
-   ],
-   [
-    "post-29.jpg",
-    "Joueuses U18 — @fc.bourgneuf",
-    "Football"
-   ],
-   [
-    "post-36.jpg",
-    "Motocross — @wolf_mx_team",
-    "Fresnay en Retz"
-   ]
-  ]
- },
- {
-  "name": "Salle IV",
-  "theme": "Événements",
-  "pieces": [
-   [
-    "post-05.jpg",
-    "Miss 15/17 — @anais.lnvl",
-    "Élection nationale"
-   ],
-   [
-    "post-06.jpg",
-    "Miss 15/17 Vendée — @louise.ber85",
-    "Élection"
-   ],
-   [
-    "post-40.jpg",
-    "Gala de Twirling — @twirlingpaulx",
-    "Paulx 2024"
-   ],
-   [
-    "post-41.jpg",
-    "Gala de Twirling — @twirlingpaulx",
-    "Paulx 2024"
-   ],
-   [
-    "post-42.jpg",
-    "Gala de Twirling — @lucy.brd1",
-    "Paulx 2024"
-   ],
-   [
-    "post-44.jpg",
-    "Mariage — @clo_grnfchr",
-    "Reportage"
-   ],
-   [
-    "post-45.jpg",
-    "Mariage — @clo_grnfchr",
-    "Reportage"
-   ],
-   [
-    "post-46.jpg",
-    "Mariage — @clo_grnfchr",
-    "Reportage"
-   ]
-  ]
- },
- {
-  "name": "Salle V",
-  "theme": "Nature & divers",
-  "pieces": [
-   [
-    "marguerite.jpg",
-    "Printemps",
-    "Marguerite dans la prairie"
-   ],
-   [
-    "post-04.jpg",
-    "MecCha Chameleon",
-    "Photographie"
-   ],
-   [
-    "post-00.jpg",
-    "Sans titre",
-    "Photographie"
-   ],
-   [
-    "post-02.jpg",
-    "Sans titre",
-    "Photographie"
-   ],
-   [
-    "post-30.jpg",
-    "Sans titre",
-    "Photographie"
-   ],
-   [
-    "post-34.jpg",
-    "Sans titre",
-    "Photographie"
-   ],
-   [
-    "post-37.jpg",
-    "Sans titre",
-    "Photographie"
-   ]
-  ]
- }
-];
-// géométrie des salles : longueur selon le nombre de tableaux
-const ZSTART=6,ROOM_GAP=7;
-let cursor=ZSTART;
-roomsData.forEach(r=>{
-  r.z0=cursor;
-  r.len=9+Math.ceil(r.pieces.length/2)*ROOM_GAP;
-  r.z1=r.z0-r.len;
-  cursor=r.z1;
-});
+<div id="dock">
+<button id="back">◀ Reculer</button>
+<button id="tour">▶ Visite guidée</button>
+<button id="music">🎸 Musique</button>
+<button id="fwd">Avancer ▶</button>
+</div>
+<div id="loader"><div class="k">Rémi Production</div><h1>La Galerie</h1><p>On accroche les tableaux…</p><div id="barwrap"><div id="bar"></div></div><div id="loadpct">0 %</div></div>
+<script src="https://cdn.babylonjs.com/babylon.js"></script>
+<script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
+<script>
+const roomsData=[{"name": "Salle I", "theme": "Animaux", "pieces": [["pelican.jpg", "Éclaboussures", "Pélican, noir et blanc"], ["gibbons.jpg", "Tendresse", "Gibbons sous la cascade"], ["flamant.jpg", "Le flamant", "Portrait dans l'ombre"], ["oies-lac.jpg", "Heure dorée", "Oies et canards au bord du lac"], ["oie-sentinelle.jpg", "La sentinelle", "Contre-jour sur l'eau"], ["post-01.jpg", "Perroquet gris du Gabon", "Zoo de la Boissière du Doré"], ["post-08.jpg", "Zoo — @anyssa.ba", "Zoo de la Boissière du Doré"], ["post-09.jpg", "Zoo — @anyssa.ba", "Zoo de la Boissière du Doré"], ["post-10.jpg", "Zoo — @anyssa.ba", "Zoo de la Boissière du Doré"], ["post-11.jpg", "Oiseaux — @anyssa.ba", "Zoo de la Boissière du Doré"], ["post-12.jpg", "Oiseaux — @anyssa.ba", "Zoo de la Boissière du Doré"], ["post-13.jpg", "Oiseaux — @anyssa.ba", "Zoo de la Boissière du Doré"], ["post-14.jpg", "Singes — @anyssa.ba", "Zoo de la Boissière du Doré"], ["post-15.jpg", "Saïmiris — @anyssa.ba", "Zoo de la Boissière du Doré"], ["post-16.jpg", "Volatiles colorés — @anyssa.ba", "Zoo de la Boissière du Doré"]]}, {"name": "Salle II", "theme": "Portrait", "pieces": [["cavaliere.jpg", "Complicité — @grnr_noemie", "Cavalière et son cheval"], ["post-03.jpg", "Shooting avec Aïko — @oceanne.gr", "Shooting portrait"], ["post-07.jpg", "Portrait — @loulou_mdjk", "Shooting portrait"], ["post-17.jpg", "Shooting — @grnr_noemie", "Shooting portrait"], ["post-18.jpg", "Portrait — @noemie___grn_", "Shooting portrait"], ["post-19.jpg", "Balade à Nantes — @anyssa.ba", "Shooting portrait"], ["post-20.jpg", "Balade à Nantes — @anyssa.ba", "Shooting portrait"], ["post-21.jpg", "Sortie à Nantes — @anyssa.ba", "Shooting portrait"], ["post-22.jpg", "Ambassadrice équestre — @grnr_noemie", "Shooting portrait"], ["post-24.jpg", "Mobylette 103 — @thibaut_by_103", "Shooting portrait"], ["post-27.jpg", "Portrait duo — @noemie___grn_", "Shooting portrait"], ["post-31.jpg", "Équestre — @heloise_crst", "Shooting portrait"], ["post-32.jpg", "Portrait — @l__dnd", "Shooting portrait"], ["post-33.jpg", "Portrait — @marilou_jumping0", "Shooting portrait"], ["post-35.jpg", "Équestre — @noemie__jumpp", "Shooting portrait"], ["post-38.jpg", "Équestre — @noemie__jumpp", "Shooting portrait"], ["post-39.jpg", "Portrait — @leliaaa_prv", "Shooting portrait"], ["post-43.jpg", "Marilou — @loulou_mdjk", "Shooting portrait"], ["post-47.jpg", "Portrait", "Shooting portrait"], ["post-48.jpg", "Portrait — @marilou_jumping0", "Shooting portrait"]]}, {"name": "Salle III", "theme": "Sport", "pieces": [["post-23.jpg", "Motocross — @malik__bethuys", "Fresnay en Retz"], ["post-25.jpg", "Derby cross", "Machecoul"], ["post-26.jpg", "UBG", "Équestre"], ["post-28.jpg", "Basket — @elia_lgp", "Match"], ["post-29.jpg", "Joueuses U18 — @fc.bourgneuf", "Football"], ["post-36.jpg", "Motocross — @wolf_mx_team", "Fresnay en Retz"]]}, {"name": "Salle IV", "theme": "Événements", "pieces": [["post-05.jpg", "Miss 15/17 — @anais.lnvl", "Élection nationale"], ["post-06.jpg", "Miss 15/17 Vendée — @louise.ber85", "Élection"], ["post-40.jpg", "Gala de Twirling — @twirlingpaulx", "Paulx 2024"], ["post-41.jpg", "Gala de Twirling — @twirlingpaulx", "Paulx 2024"], ["post-42.jpg", "Gala de Twirling — @lucy.brd1", "Paulx 2024"], ["post-44.jpg", "Mariage — @clo_grnfchr", "Reportage"], ["post-45.jpg", "Mariage — @clo_grnfchr", "Reportage"], ["post-46.jpg", "Mariage — @clo_grnfchr", "Reportage"]]}, {"name": "Salle V", "theme": "Nature & divers", "pieces": [["marguerite.jpg", "Printemps", "Marguerite dans la prairie"], ["post-04.jpg", "MecCha Chameleon", "Photographie"], ["post-00.jpg", "Sans titre", "Photographie"], ["post-02.jpg", "Sans titre", "Photographie"], ["post-30.jpg", "Sans titre", "Photographie"], ["post-34.jpg", "Sans titre", "Photographie"], ["post-37.jpg", "Sans titre", "Photographie"]]}];
+const GAP=6.4,W=8.4,H=5.2;
+let cursor=4;
+roomsData.forEach(r=>{r.len=14+Math.ceil(r.pieces.length/2)*GAP;r.z0=cursor;r.z1=cursor-r.len;cursor=r.z1;});
+const totalLen=4-cursor;
 const pieces=[];
 roomsData.forEach((r,ri)=>r.pieces.forEach((p,pi)=>{
-  pieces.push({file:p[0],title:p[1],sub:p[2],room:ri,
-    side:pi%2===0?-1:1,z:r.z0-7-Math.floor(pi/2)*ROOM_GAP});
+  pieces.push({file:p[0],title:p[1],sub:p[2],side:pi%2===0?-1:1,z:r.z0-7-Math.floor(pi/2)*GAP});
 }));
-const zOf=i=>pieces[i].z, sideOf=i=>pieces[i].side;
 const canvas=document.getElementById('c');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.35;
-const scene=new THREE.Scene();
-const pmrem=new THREE.PMREMGenerator(renderer);
-scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;
-scene.background=new THREE.Color(0xd9cdb2);
-scene.fog=new THREE.Fog(0xd9cdb2,45,110);
-const camera=new THREE.PerspectiveCamera(62,1,0.1,120);
-
-const W=8.4,H=5.2,Z0=6,L=Z0-cursor+2;
-
-function procTexture(kind){
-  const cv=document.createElement('canvas');cv.width=cv.height=512;
-  const x=cv.getContext('2d');
-  if(kind==='marble'){
-    x.fillStyle='#2e2a24';x.fillRect(0,0,512,512);
-    for(let i=0;i<70;i++){x.strokeStyle=`rgba(201,164,92,${.04+Math.random()*.12})`;
-      x.lineWidth=.6+Math.random()*1.6;x.beginPath();
-      let px=Math.random()*512,py=0;x.moveTo(px,py);
-      while(py<512){py+=30+Math.random()*50;px+=(Math.random()-.5)*70;x.lineTo(px,py);}x.stroke();}
-    x.strokeStyle='rgba(0,0,0,.7)';x.lineWidth=3;
-    x.strokeRect(0,0,512,512);x.beginPath();x.moveTo(256,0);x.lineTo(256,512);x.moveTo(0,256);x.lineTo(512,256);x.stroke();
-  }else if(kind==='wood'){
-    x.fillStyle='#2a1c10';x.fillRect(0,0,512,512);
-    for(let i=0;i<130;i++){x.strokeStyle=`rgba(${90+Math.random()*70},${55+Math.random()*40},25,${.12+Math.random()*.25})`;
-      x.lineWidth=1+Math.random()*3;const y=Math.random()*512;
-      x.beginPath();x.moveTo(0,y);
-      for(let px=0;px<=512;px+=64)x.lineTo(px,y+Math.sin(px*.02+i)*4);x.stroke();}
-  }else{
-    x.fillStyle='#4a4234';x.fillRect(0,0,512,512);
-    for(let i=0;i<9000;i++){x.fillStyle=`rgba(255,235,200,${Math.random()*.05})`;
-      x.fillRect(Math.random()*512,Math.random()*512,1.6,1.6);}
-    for(let i=0;i<40;i++){x.strokeStyle=`rgba(201,164,92,${.03+Math.random()*.05})`;
-      x.strokeRect(Math.random()*512,Math.random()*512,60+Math.random()*140,60+Math.random()*140);}
+const engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:false});
+engine.setHardwareScalingLevel(1/Math.min(window.devicePixelRatio||1,2));
+const scene=new BABYLON.Scene(engine);
+scene.clearColor=new BABYLON.Color4(.91,.87,.78,1);
+scene.fogMode=BABYLON.Scene.FOGMODE_LINEAR;scene.fogStart=45;scene.fogEnd=115;
+scene.fogColor=new BABYLON.Color3(.91,.87,.78);
+// environnement PBR réaliste (réflexions)
+scene.environmentTexture=BABYLON.CubeTexture.CreateFromPrefilteredData(
+  'https://assets.babylonjs.com/environments/environmentSpecular.env',scene);
+scene.environmentIntensity=.75;
+const camera=new BABYLON.UniversalCamera('cam',new BABYLON.Vector3(0,1.72,2.5),scene);
+camera.fov=.82;camera.minZ=.05;camera.maxZ=220;
+const hemi=new BABYLON.HemisphericLight('hemi',new BABYLON.Vector3(0,1,0),scene);
+hemi.intensity=.95;hemi.diffuse=new BABYLON.Color3(1,.96,.88);hemi.groundColor=new BABYLON.Color3(.55,.47,.36);
+const sun=new BABYLON.DirectionalLight('sun',new BABYLON.Vector3(-.35,-1,.25),scene);
+sun.position=new BABYLON.Vector3(8,14,6);sun.intensity=1.15;sun.diffuse=new BABYLON.Color3(1,.94,.82);
+const shadows=new BABYLON.ShadowGenerator(1024,sun);
+shadows.useBlurExponentialShadowMap=true;shadows.blurKernel=24;
+// matériaux PBR (textures CC0 ambientCG + Poly Haven)
+function pbrMat(name,tex,rx,ry,color,rough,metal){
+  const m=new BABYLON.PBRMaterial(name,scene);
+  const mk=(suffix,srgb)=>{const t=new BABYLON.Texture('assets/textures/'+tex+'-'+suffix+'.jpg',scene);
+    t.uScale=rx;t.vScale=ry;if(srgb)t.gammaSpace=true;return t;};
+  m.albedoTexture=mk('color',true);
+  m.bumpTexture=mk('normal',false);m.bumpTexture.level=.7;
+  m.metallicTexture=mk('rough',false);m.useRoughnessFromMetallicTextureGreen=true;
+  m.useMetallnessFromMetallicTextureBlue=false;
+  m.albedoColor=BABYLON.Color3.FromHexString(color);
+  m.roughness=rough;m.metallic=metal;
+  m.environmentIntensity=.8;
+  return m;
+}
+const wallMat=pbrMat('wall','plaster',26,2,'#e9dcbf',.94,0);
+const panelMat=pbrMat('panel','plaster',26,2,'#d9c8a4',.9,0);
+const floorMat=pbrMat('floor','marble',3,44,'#cfc2a6',.32,.08);
+floorMat.environmentIntensity=1.25;
+const woodMat=pbrMat('wood','wood',2,1,'#a98a64',.55,0);
+const goldMat=new BABYLON.PBRMaterial('gold',scene);
+goldMat.albedoColor=BABYLON.Color3.FromHexString('#c9a45c');
+goldMat.metallic=1;goldMat.roughness=.27;goldMat.environmentIntensity=1.4;
+const matWhite=new BABYLON.PBRMaterial('mat',scene);
+matWhite.albedoColor=BABYLON.Color3.FromHexString('#f7f1e2');matWhite.roughness=.9;
+const carpetMat=new BABYLON.PBRMaterial('carpet',scene);
+carpetMat.albedoColor=BABYLON.Color3.FromHexString('#6e1420');carpetMat.roughness=1;
+function box(w,h,d,mat,x,y,z,parent){
+  const b=BABYLON.MeshBuilder.CreateBox('b',{width:w,height:h,depth:d},scene);
+  b.position.set(x,y,z);b.material=mat;b.receiveShadows=true;
+  if(parent)b.parent=parent;
+  return b;
+}
+// sol, tapis, murs, plafond
+const floor=BABYLON.MeshBuilder.CreateGround('floor',{width:W+2,height:totalLen+8},scene);
+floor.position.set(0,0,cursor+totalLen/2);floor.material=floorMat;floor.receiveShadows=true;
+const carpet=BABYLON.MeshBuilder.CreateGround('carpet',{width:2.6,height:totalLen},scene);
+carpet.position.set(0,.012,cursor+totalLen/2);carpet.material=carpetMat;carpet.receiveShadows=true;
+for(const sx of[-1,1]){
+  box(.25,H,totalLen+4,wallMat,sx*(W/2+.12),H/2,cursor+totalLen/2);
+  box(.14,.55,totalLen+4,woodMat,sx*(W/2-.02),.27,cursor+totalLen/2);
+  box(.14,.18,totalLen+4,goldMat,sx*(W/2-.02),H-.35,cursor+totalLen/2);
+}
+box(W+2,.25,totalLen+4,panelMat,0,H+.12,cursor+totalLen/2);
+box(W+2,H,.25,wallMat,0,H/2,4.4);
+box(W+2,H,.25,wallMat,0,H/2,cursor-1.5);
+// panneaux muraux + colonnes
+for(let z=2;z>cursor;z-=GAP){
+  for(const sx of[-1,1]){
+    box(.06,3.7,GAP-1.1,panelMat,sx*(W/2-.03),2.35,z-GAP/2+1);
+    const col=BABYLON.MeshBuilder.CreateCylinder('col',{diameter:.42,height:H,tessellation:20},scene);
+    col.position.set(sx*(W/2-.42),H/2,z);col.material=panelMat;col.receiveShadows=true;
+    box(.62,.28,.62,goldMat,sx*(W/2-.42),.14,z);
+    box(.62,.28,.62,goldMat,sx*(W/2-.42),H-.14,z);
   }
-  const t=new THREE.CanvasTexture(cv);
-  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.colorSpace=THREE.SRGBColorSpace;
-  return t;
+  box(W,.34,.3,woodMat,0,H-.17,z);
 }
-
-// Textures PBR gratuites CC0 : ambientCG.com (Marble012, Plaster001, WoodFloor051)
-function pbr(name,rx,ry){
-  const L=new THREE.TextureLoader();
-  const mk=(suffix,srgb)=>{const t=L.load(`assets/textures/${name}-${suffix}.jpg`);
-    t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;
-    if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t;};
-  return {map:mk('color',true),normalMap:mk('normal'),roughnessMap:mk('rough')};
-}
-const marblePBR=pbr('marble',3,40),plasterPBR=pbr('plaster',24,2),woodPBR=pbr('wood',2,1);
-const marbleTex=procTexture('marble');marbleTex.repeat.set(4,26);
-const woodTex=procTexture('wood');woodTex.repeat.set(3,1);
-const wallTex=procTexture('wall');wallTex.repeat.set(18,2);
-const wallMat=new THREE.MeshStandardMaterial({...plasterPBR,color:0xe3d5b8,roughness:.94,normalScale:new THREE.Vector2(.6,.6)});
-const panelMat=new THREE.MeshStandardMaterial({...plasterPBR,color:0xe8dcc0,roughness:.9,normalScale:new THREE.Vector2(.5,.5)});
-const floorMat=new THREE.MeshStandardMaterial({...marblePBR,color:0xd8cdb4,roughness:.35,metalness:.25,normalScale:new THREE.Vector2(.35,.35)});
-const goldMat=new THREE.MeshStandardMaterial({color:0xc9a45c,roughness:.28,metalness:.95,emissive:0x1c1206});
-const darkWood=new THREE.MeshStandardMaterial({...woodPBR,color:0x9a7c58,roughness:.55,normalScale:new THREE.Vector2(.5,.5)});
-function plane(w,h,mat){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.receiveShadow=true;return m;}
-function box(w,h,d,mat,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;}
-
-const floor=plane(W,L,floorMat);floor.rotation.x=-Math.PI/2;floor.position.set(0,0,-L/2+Z0);scene.add(floor);
-// tapis rouge central
-const carpet=plane(2.6,L-4,new THREE.MeshStandardMaterial({color:0x4a0f14,roughness:1}));
-carpet.rotation.x=-Math.PI/2;carpet.position.set(0,.012,-L/2+Z0);scene.add(carpet);
-const ceil=plane(W,L,wallMat);ceil.rotation.x=Math.PI/2;ceil.position.set(0,H,-L/2+Z0);scene.add(ceil);
-const left=plane(L,H,wallMat);left.rotation.y=Math.PI/2;left.position.set(-W/2,H/2,-L/2+Z0);scene.add(left);
-const right=plane(L,H,wallMat);right.rotation.y=-Math.PI/2;right.position.set(W/2,H/2,-L/2+Z0);scene.add(right);
-const end=plane(W,H,panelMat);end.position.set(0,H/2,-L+Z0);scene.add(end);
-const start=plane(W,H,wallMat);start.rotation.y=Math.PI;start.position.set(0,H/2,Z0);scene.add(start);
-scene.add(new THREE.AmbientLight(0xfff2dd,.55));
-scene.add(new THREE.HemisphereLight(0xfff6e0,0x8a7a5f,.5));
-const sun=new THREE.DirectionalLight(0xfff1d6,1.6);sun.position.set(6,12,4);scene.add(sun);
-
-// panneaux muraux, plinthes, corniches, colonnes, poutres
-for(const side of[-1,1]){
-  box(.08,.28,L,darkWood,side*(W/2-.04),.14,-L/2+Z0);
-  box(.1,.16,L,goldMat,side*(W/2-.05),H-.35,-L/2+Z0);
-  for(let i=0;2-i*9>cursor;i++){
-    const z=2-i*9;
-    const p=plane(6.4,3.9,panelMat);
-    p.rotation.y=side<0?Math.PI/2:-Math.PI/2;
-    p.position.set(side*(W/2-.03),2.55,z-2.5);scene.add(p);
-    const col=new THREE.Mesh(new THREE.CylinderGeometry(.3,.36,H,20),
-      new THREE.MeshStandardMaterial({color:0x211c15,roughness:.55,metalness:.2}));
-    col.position.set(side*(W/2-.55),H/2,z+2);col.castShadow=true;col.receiveShadow=true;scene.add(col);
-    box(.85,.22,.85,goldMat,side*(W/2-.55),H-.11,z+2);
-    box(.85,.22,.85,darkWood,side*(W/2-.55),.11,z+2);
-  }
-}
-for(let z=4;z>cursor;z-=7.5)box(W,.22,.3,darkWood,0,H-.11,z);
-
-// verrières : panneaux lumineux au plafond comme un musée en plein jour
-for(let z=2;z>cursor+4;z-=9){
-  const sky=new THREE.Mesh(new THREE.PlaneGeometry(4.6,5.4),
-    new THREE.MeshBasicMaterial({color:0xf7ecd2}));
-  sky.rotation.x=Math.PI/2;sky.position.set(0,H-.02,z);scene.add(sky);
+// verrières
+const skyMat=new BABYLON.StandardMaterial('sky',scene);
+skyMat.emissiveColor=BABYLON.Color3.FromHexString('#fdf3da');skyMat.disableLighting=true;
+for(let z=0;z>cursor+4;z-=9){
+  const sky=BABYLON.MeshBuilder.CreatePlane('sky',{width:4.6,height:5.4},scene);
+  sky.rotation.x=Math.PI/2;sky.position.set(0,H-.02,z);sky.material=skyMat;
   box(4.8,.09,.16,goldMat,0,H-.06,z-2.75);box(4.8,.09,.16,goldMat,0,H-.06,z+2.75);
   box(.16,.09,5.6,goldMat,-2.35,H-.06,z);box(.16,.09,5.6,goldMat,2.35,H-.06,z);
-  box(.08,.07,5.4,goldMat,0,H-.06,z);
 }
-
-// bancs au centre
-for(let z=-8;z>cursor+6;z-=16){
-  box(2.4,.14,.75,darkWood,0,.52,z);
-  box(2.1,.08,.6,new THREE.MeshStandardMaterial({color:0x3a0d12,roughness:.9}),0,.63,z);
-  for(const dx of[-1,1])box(.12,.46,.6,goldMat,dx,.23,z);
+// bancs
+for(let z=-3;z>cursor+4;z-=12.8){
+  box(2.4,.14,.62,woodMat,0,.52,z);
+  box(2.1,.44,.44,panelMat,0,.24,z);
 }
-// lustres suspendus
-const chandeliers=[];
-for(let z=-2;z>cursor+4;z-=9){
-  const g=new THREE.Group();
-  const rod=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,1.1,8),goldMat);
-  rod.position.y=-.55;g.add(rod);
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(.75,.045,10,40),goldMat);
-  ring.rotation.x=Math.PI/2;ring.position.y=-1.1;g.add(ring);
-  for(let i=0;i<8;i++){
-    const a=i/8*Math.PI*2;
-    const bulb=new THREE.Mesh(new THREE.SphereGeometry(.07,12,12),
-      new THREE.MeshBasicMaterial({color:0xffe2ae}));
-    bulb.position.set(Math.cos(a)*.75,-.98,Math.sin(a)*.75);g.add(bulb);
+// cloisons, enseignes de salles, coordonnées
+function textPlane(lines,w,h){
+  const dt=new BABYLON.DynamicTexture('t',{width:1024,height:Math.round(1024*h/w)},scene,false);
+  const x=dt.getContext();
+  x.fillStyle='#171207';x.fillRect(0,0,1024,1024*h/w);
+  x.strokeStyle='#c9a45c';x.lineWidth=6;x.strokeRect(14,14,996,1024*h/w-28);
+  x.textAlign='center';
+  lines.forEach((l,i)=>{
+    x.fillStyle=l[1]||'#f6eeda';
+    x.font=(l[2]?'italic ':'')+l[0]+'px Georgia';
+    x.fillText(l[3],512,(1024*h/w)*(i+1)/(lines.length+.35)+l[0]*.35);
+  });
+  dt.update();
+  const m=new BABYLON.StandardMaterial('tm',scene);
+  m.diffuseTexture=dt;m.emissiveTexture=dt;m.emissiveColor=new BABYLON.Color3(.92,.92,.92);
+  m.disableLighting=true;
+  const p=BABYLON.MeshBuilder.CreatePlane('tp',{width:w,height:h},scene);
+  p.material=m;return p;
+}
+roomsData.forEach((r,ri)=>{
+  const sign=textPlane([[64,'#c9a45c',0,r.name.toUpperCase()],[96,'#f6eeda',0,r.theme]],4.4,1.5);
+  sign.position.set(0,3.95,r.z0-1.1);sign.rotation.y=Math.PI;
+  const contact=textPlane([
+    [72,'#f6eeda',0,'Rémi Chauvin'],
+    [46,'#c9b98f',1,'Créateur audiovisuel — Vendée / Loire-Atlantique'],
+    [52,'#ffd98a',0,'@remi.prod · remiproduction.fr'],
+    [44,'#f6eeda',0,'remichauvinproduction@gmail.com'],
+    [52,'#ffd98a',0,'07 50 03 56 31']],4.6,2.1);
+  contact.position.set(0,2.5,r.z1+2.2);contact.rotation.y=Math.PI;
+  if(ri<roomsData.length-1){
+    for(const sx of[-1,1])box(W/2-1.35,H,.22,wallMat,sx*(W/4+.68),H/2,r.z1);
+    box(2.7,.8,.22,wallMat,0,H-.4,r.z1);
+    box(2.9,.14,.3,goldMat,0,H-.85,r.z1);
   }
-  const pl=new THREE.PointLight(0xffd9a0,.75,13,1.6);
-  pl.position.y=-1.05;g.add(pl);
-  g.position.set(0,H,z);scene.add(g);
-  chandeliers.push({g,pl,seed:Math.random()*100});
-}
-// poussière dans la lumière
-const dustGeo=new THREE.BufferGeometry();
-const dustPos=[];
-for(let i=0;i<900;i++)dustPos.push((Math.random()-.5)*(W-1),Math.random()*H,Z0-Math.random()*L);
-dustGeo.setAttribute('position',new THREE.Float32BufferAttribute(dustPos,3));
-const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xffe0b0,size:.022,transparent:true,opacity:.55}));
-scene.add(dust);
-
+});
 // tableaux
-const loader=new THREE.TextureLoader();
 const lamps=[],artMeshes=[];
 let loaded=0;const loadStart=Date.now();
-pieces.forEach((p,i)=>{
-  const side=p.side;
-  const z=p.z;
-  const g=new THREE.Group();
-  loader.load('assets/galerie/'+p.file,tex=>{
-    tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
-    const ar=tex.image.width/tex.image.height;
-    const h=ar>=1?2.3:3.1, w=h*ar;
-    const frame=new THREE.Mesh(new THREE.BoxGeometry(w+.3,h+.3,.12),
-      new THREE.MeshStandardMaterial({color:0x191309,roughness:.35,metalness:.55}));
-    frame.castShadow=true;g.add(frame);
-    const trim=new THREE.Mesh(new THREE.BoxGeometry(w+.1,h+.1,.13),goldMat);g.add(trim);
-    const mat2=new THREE.Mesh(new THREE.PlaneGeometry(w+.04,h+.04),
-      new THREE.MeshStandardMaterial({color:0xf3ecdc,roughness:.9}));
-    mat2.position.z=.07;g.add(mat2);
-    tex.colorSpace=THREE.SRGBColorSpace;
-    const art=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
-      new THREE.MeshBasicMaterial({map:tex}));
-    art.position.z=.085;art.userData={z,side};g.add(art);artMeshes.push(art);
+pieces.forEach(p=>{
+  const g=new BABYLON.TransformNode('g',scene);
+  g.position.set(p.side*(W/2-.16),2.45,p.z);
+  g.rotation.y=p.side<0?Math.PI/2:-Math.PI/2;
+  const tex=new BABYLON.Texture('assets/galerie/'+p.file,scene,false,false,BABYLON.Texture.TRILINEAR_SAMPLINGMODE,()=>{
+    const sz=tex.getSize(),ar=sz.width/sz.height;
+    const h=ar>=1?2.3:3.05,w=h*ar;
+    box(w+.34,h+.34,.09,goldMat,0,0,-.03,g);
+    box(w+.16,h+.16,.1,matWhite,0,0,-.015,g);
+    const artMat=new BABYLON.StandardMaterial('art',scene);
+    tex.gammaSpace=true;
+    artMat.diffuseTexture=tex;artMat.emissiveTexture=tex;
+    artMat.emissiveColor=new BABYLON.Color3(.96,.96,.96);artMat.disableLighting=true;
+    const art=BABYLON.MeshBuilder.CreatePlane('art',{width:w,height:h},scene);
+    art.position.z=.045;art.material=artMat;art.parent=g;
+    art.metadata={z:p.z,side:p.side};artMeshes.push(art);
+    // lampe de tableau
+    const bar=BABYLON.MeshBuilder.CreateCylinder('bar',{diameter:.07,height:Math.min(w,.9),tessellation:12},scene);
+    bar.rotation.z=Math.PI/2;bar.position.set(0,h/2+.34,.34);bar.material=goldMat;bar.parent=g;
+    const bulbMat=new BABYLON.StandardMaterial('bulb',scene);
+    bulbMat.emissiveColor=BABYLON.Color3.FromHexString('#ffe3b0');bulbMat.disableLighting=true;
+    const bulb=BABYLON.MeshBuilder.CreateCylinder('bulb',{diameter:.045,height:Math.min(w,.9)-.06,tessellation:10},scene);
+    bulb.rotation.z=Math.PI/2;bulb.position.set(0,h/2+.29,.34);bulb.material=bulbMat;bulb.parent=g;
+    const spot=new BABYLON.SpotLight('spot',new BABYLON.Vector3(0,h/2+.4,.85),
+      new BABYLON.Vector3(0,-.55,-1),1.15,.55,scene);
+    spot.parent=g;spot.intensity=14;spot.diffuse=BABYLON.Color3.FromHexString('#ffe3b0');
+    lamps.push({spot,bulbMat,base:14,phase:Math.random()*100});
     // plaque dorée sous le tableau
-    const plaque3d=new THREE.Mesh(new THREE.BoxGeometry(.85,.24,.03),goldMat);
-    plaque3d.position.set(0,-h/2-.42,.05);g.add(plaque3d);
-    // barre de lampe + cône de lumière visible
-    const bar=new THREE.Mesh(new THREE.BoxGeometry(Math.min(w,1.8),.055,.055),
-      new THREE.MeshBasicMaterial({color:0xffd98a}));
-    bar.position.set(0,h/2+.48,.42);g.add(bar);
-    for(const dx of[-1,1]){
-      const arm=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.45,8),goldMat);
-      arm.rotation.x=Math.PI/2.4;arm.position.set(dx*Math.min(w,1.8)/2,h/2+.34,.2);g.add(arm);
-    }
-    const cone={material:{opacity:0}};
-    const spot=new THREE.SpotLight(0xffe3b0,55,13,.68,.5,1.6);
-    spot.position.set(0,h/2+.55,.65);
-    spot.target.position.set(0,-.1,0);
-    spot.castShadow=true;spot.shadow.mapSize.set(1024,1024);
-    g.add(spot);g.add(spot.target);
-    lamps.push({spot,bar,cone,base:55,seed:Math.random()*100});
+    const pl=textPlane([[58,'#171207',0,p.title]],Math.min(w+.3,2.6),.34);
+    pl.material.diffuseTexture.getContext().fillStyle='#c9a45c';
+    pl.position.set(0,-h/2-.42,.05);pl.parent=g;
     loaded++;
     const pct=Math.round(loaded/pieces.length*100);
-    const barEl=document.getElementById('bar'),lp=document.getElementById('loadpct');
-    if(barEl)barEl.style.width=pct+'%';if(lp)lp.textContent=pct+' %';
+    document.getElementById('bar').style.width=pct+'%';
+    document.getElementById('loadpct').textContent=pct+' %';
     if(loaded>=pieces.length){
-      const wait=Math.max(0,1900-(Date.now()-loadStart));
+      const wait=Math.max(0,1700-(Date.now()-loadStart));
       setTimeout(()=>{const l=document.getElementById('loader');
         if(l){l.style.opacity=0;setTimeout(()=>l.remove(),850);}},wait);
     }
   });
-  g.position.set(side*(W/2-.14),2.6,z);
-  g.rotation.y=side<0?Math.PI/2:-Math.PI/2;
-  scene.add(g);
 });
-
-
-// cloisons, enseignes de salle et coordonnées en fin de chaque salle
-function textTexture(lines,big){
-  const cv=document.createElement('canvas');cv.width=1024;cv.height=640;
-  const x=cv.getContext('2d');
-  x.fillStyle='#100e0a';x.fillRect(0,0,1024,640);
-  x.strokeStyle='#c9a45c';x.lineWidth=4;x.strokeRect(26,26,972,588);
-  x.textAlign='center';
-  let y=big?210:150;
-  lines.forEach((ln,i)=>{
-    x.fillStyle=i===0?'#f2ead9':'#c9b98f';
-    x.font=(i===0?(big?'92px':'64px'):'44px')+' Georgia,serif';
-    if(i===1)x.font='italic 42px Georgia,serif';
-    x.fillText(ln,512,y);y+=i===0?110:78;
-  });
-  const t=new THREE.CanvasTexture(cv);t.anisotropy=8;return t;
-}
-function sign(lines,w,h,x,y,z,ry,big){
-  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
-    new THREE.MeshStandardMaterial({map:textTexture(lines,big),roughness:.85,emissive:0x181207}));
-  m.position.set(x,y,z);m.rotation.y=ry;scene.add(m);
-  const f=new THREE.Mesh(new THREE.BoxGeometry(w+.14,h+.14,.07),goldMat);
-  f.position.set(x,y,z);f.rotation.y=ry;
-  f.translateZ(-.05);scene.add(f);
-  const sp=new THREE.SpotLight(0xffd9a0,1.1,10,.7,.6,1.2);
-  sp.position.set(x+(ry===0?0:0),y+2.1,z+(ry===0?1.6:-1.6));
-  sp.target=m;scene.add(sp);
-  return m;
-}
-const coords=["Rémi Chauvin","Créateur audiovisuel — Vendée / Loire-Atlantique",
- "@remi.prod","remiproduction.fr","remichauvinproduction@gmail.com","07 50 03 56 31"];
-// cloisons + enseigne + coordonnées à la fin de chaque salle
-roomsData.forEach((r,ri)=>{
-  const zend=r.z1;
-  if(ri<roomsData.length-1){
-    box(3.4,H,.25,panelMat,-(W/2-1.7),H/2,zend);
-    box(3.4,H,.25,panelMat,(W/2-1.7),H/2,zend);
-    box(3.2,1.5,.25,panelMat,0,H-.75,zend);
-    box(3.3,.12,.3,goldMat,0,H-1.55,zend);
-    sign([r.name,r.theme],3.2,2,0,3.35,zend+.2,0,true);
-    sign(coords,3.4,2.1,-3.35,2.3,zend+.2,0,false);
-    const nxt=roomsData[ri+1];
-    sign([nxt.name,nxt.theme],3.2,2,0,3.35,zend-.2,Math.PI,true);
-  }else{
-    sign([r.name,r.theme],3.4,2.1,0,3.6,zend+1.8,0,true);
-    sign(coords,4.4,2.7,0,1.9,zend+1.8,0,false);
+// modèles 3D gratuits CC0 Poly Haven
+BABYLON.SceneLoader.ImportMeshAsync('','assets/models/Chandelier_01/','Chandelier_01.gltf',scene).then(res=>{
+  const root=res.meshes[0];
+  for(let z=-5;z>cursor+6;z-=18){
+    const c=root.clone('chandelier',null);
+    c.scaling.setAll(2.6);c.position.set(0,H-2.3,z);
+    c.getChildMeshes().forEach(m=>{m.receiveShadows=true;});
   }
-});
-
-// Modèles 3D gratuits CC0 : polyhaven.com (Chandelier_01, anthurium_botany_01, antique_ceramic_vase_01)
-{
-  const gl=new GLTFLoader();
-  gl.load('assets/models/Chandelier_01/Chandelier_01.gltf',g=>{
-    for(let z=-4;z>cursor+6;z-=18){
-      const c=g.scene.clone();c.scale.setScalar(2.6);
-      c.position.set(0,H-2.3,z);scene.add(c);
-    }
+  root.setEnabled(false);
+}).catch(()=>{});
+BABYLON.SceneLoader.ImportMeshAsync('','assets/models/anthurium_botany_01/','anthurium_botany_01.gltf',scene).then(res=>{
+  const root=res.meshes[0];
+  roomsData.forEach(r=>{for(const sx of[-1,1]){
+    const p=root.clone('plant',null);
+    p.scaling.setAll(2.6);p.position.set(sx*(W/2-1.05),0,r.z1+1.7);
+  }});
+  root.setEnabled(false);
+}).catch(()=>{});
+BABYLON.SceneLoader.ImportMeshAsync('','assets/models/antique_ceramic_vase_01/','antique_ceramic_vase_01.gltf',scene).then(res=>{
+  const root=res.meshes[0];
+  roomsData.forEach(r=>{
+    box(.55,1.05,.55,panelMat,0,.52,r.z1+2.6);
+    const v=root.clone('vase',null);
+    v.scaling.setAll(3.4);v.position.set(0,1.05,r.z1+2.6);
   });
-  gl.load('assets/models/anthurium_botany_01/anthurium_botany_01.gltf',g=>{
-    roomsData.forEach(r=>{
-      for(const sx of[-1,1]){
-        const p=g.scene.clone();p.scale.setScalar(2.6);
-        p.position.set(sx*(W/2-1.05),0,r.z1+1.7);scene.add(p);
-      }
-    });
-  });
-  gl.load('assets/models/antique_ceramic_vase_01/antique_ceramic_vase_01.gltf',g=>{
-    roomsData.forEach(r=>{
-      box(.55,1.05,.55,panelMat,0,.52,r.z1+2.6);
-      const v=g.scene.clone();v.scale.setScalar(3.4);
-      v.position.set(0,1.05,r.z1+2.6);scene.add(v);
-    });
-  });
-}
-
+  root.setEnabled(false);
+}).catch(()=>{});
 // navigation
-let camZ=4.6,yaw=0,pitch=0,targetZ=4.6,targetYaw=null,keys={},tour=false,tourT=0;
-const plaque=document.getElementById('plaque'),pt=document.getElementById('pt'),ps=document.getElementById('ps');
-function clampZ(){targetZ=Math.max(-L+Z0+4.5,Math.min(4.9,targetZ));}
-function stopTour(){tour=false;document.getElementById('tour').classList.remove('on');document.getElementById('tour').textContent='▶ Visite guidée';}
-document.getElementById('fwd').onclick=()=>{stopTour();targetZ-=4.5;clampZ();};
-document.getElementById('back').onclick=()=>{stopTour();targetZ+=4.5;clampZ();};
+let camZ=2.5,targetZ=2.5,yaw=0,pitch=0,touring=false,tourTarget=null;
+const clampZ=()=>{targetZ=Math.max(cursor+3.4,Math.min(2.8,targetZ));};
+function stopTour(){touring=false;tourTarget=null;
+  document.getElementById('tour').textContent='▶ Visite guidée';
+  document.getElementById('tour').classList.remove('on');}
+document.getElementById('fwd').onclick=()=>{stopTour();targetZ-=6.4;clampZ();};
+document.getElementById('back').onclick=()=>{stopTour();targetZ+=6.4;clampZ();};
 document.getElementById('tour').onclick=e=>{
-  tour=!tour;tourT=0;
-  e.target.classList.toggle('on',tour);
-  e.target.textContent=tour?'⏸ Arrêter la visite':'▶ Visite guidée';
+  if(touring){stopTour();return;}
+  touring=true;tourTarget=null;
+  e.target.textContent='⏸ Arrêter';e.target.classList.add('on');
 };
-addEventListener('wheel',e=>{stopTour();targetZ+=Math.sign(e.deltaY)*2.2;clampZ();});
-addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
-addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+// glisser pour regarder + toucher un tableau
 let drag=null,moved=0;
 canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};moved=0;});
-addEventListener('pointerup',e=>{
-  if(drag&&moved<6){ // toucher un tableau : s'en approcher
-    const mouse=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
-    const ray=new THREE.Raycaster();ray.setFromCamera(mouse,camera);
-    const hit=ray.intersectObjects(artMeshes)[0];
-    if(hit){stopTour();targetZ=hit.object.userData.z;clampZ();
-      targetYaw=hit.object.userData.side<0?Math.PI/2.6:-Math.PI/2.6;}
-  }
-  drag=null;
-});
-addEventListener('pointermove',e=>{
+canvas.addEventListener('pointermove',e=>{
   if(!drag)return;
-  moved+=Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y);
-  yaw-=(e.clientX-drag.x)*.005;
-  pitch-=(e.clientY-drag.y)*.004;
-  yaw=Math.max(-1.35,Math.min(1.35,yaw));
-  pitch=Math.max(-.5,Math.min(.5,pitch));
-  targetYaw=null;stopTour();
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  moved+=Math.abs(dx)+Math.abs(dy);
+  yaw+=dx*.005;pitch+=dy*.004;
+  yaw=Math.max(-1.4,Math.min(1.4,yaw));
+  pitch=Math.max(-.45,Math.min(.45,pitch));
   drag={x:e.clientX,y:e.clientY};
 });
-
-// joystick virtuel (mobile) : avant/arrière + rotation
-let joyVec={x:0,y:0};
+canvas.addEventListener('pointerup',e=>{
+  const wasDrag=moved>8;drag=null;
+  if(wasDrag)return;
+  const pick=scene.pick(e.clientX,e.clientY,m=>artMeshes.includes(m));
+  if(pick&&pick.hit&&pick.pickedMesh.metadata){
+    stopTour();
+    targetZ=pick.pickedMesh.metadata.z;clampZ();
+    yaw=pick.pickedMesh.metadata.side<0?-1.25:1.25;pitch=0;
+  }
+});
+canvas.addEventListener('wheel',e=>{stopTour();targetZ+=Math.sign(e.deltaY)*2.2;clampZ();},{passive:true});
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowUp'){stopTour();targetZ-=3.2;clampZ();}
+  if(e.key==='ArrowDown'){stopTour();targetZ+=3.2;clampZ();}
+  if(e.key==='ArrowLeft')yaw=Math.max(-1.4,yaw-.3);
+  if(e.key==='ArrowRight')yaw=Math.min(1.4,yaw+.3);
+});
+// joystick
+let joyVec={x:0,y:0},joyId=null;
 const joyEl=document.getElementById('joy'),stickEl=document.getElementById('stick');
-let joyId=null;
 function joyMove(e){
   const r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
   let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);
@@ -700,97 +305,69 @@ function joyMove(e){
 }
 joyEl.addEventListener('pointerdown',e=>{joyId=e.pointerId;joyEl.setPointerCapture(joyId);stopTour();joyMove(e);e.preventDefault();});
 joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e);});
-function joyEnd(e){if(e.pointerId===joyId){joyId=null;joyVec={x:0,y:0};
-  stickEl.style.transform='translate(-50%,-50%)';}}
+function joyEnd(e){if(e.pointerId===joyId){joyId=null;joyVec={x:0,y:0};stickEl.style.transform='translate(-50%,-50%)';}}
 joyEl.addEventListener('pointerup',joyEnd);
 joyEl.addEventListener('pointercancel',joyEnd);
-
-function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
-addEventListener('resize',resize);resize();
-
-
-// musique d'ambiance originale (arpèges de guitare synthétisés, esprit rock mélodique)
-let audioCtx=null,musicOn=false,musicTimer=null;
-function pluck(freq,when,vol){
-  const o=audioCtx.createOscillator(),g=audioCtx.createGain(),f=audioCtx.createBiquadFilter();
-  o.type='triangle';o.frequency.value=freq;
-  f.type='lowpass';f.frequency.setValueAtTime(2400,when);
-  f.frequency.exponentialRampToValueAtTime(500,when+1.4);
-  g.gain.setValueAtTime(0,when);
-  g.gain.linearRampToValueAtTime(vol,when+.015);
-  g.gain.exponentialRampToValueAtTime(.0001,when+1.8);
-  o.connect(f);f.connect(g);g.connect(audioCtx.destination);
-  o.start(when);o.stop(when+1.9);
-}
-const chords=[[164.8,246.9,329.6,415.3],[146.8,220,293.7,370],[130.8,196,261.6,329.6],[123.5,185,246.9,311.1]];
-let chordIdx=0;
-function playChord(){
-  if(!musicOn)return;
-  const t=audioCtx.currentTime+.05,ch=chords[chordIdx%chords.length];chordIdx++;
-  ch.forEach((fr,i)=>pluck(fr,t+i*.42,.11));
-  pluck(ch[3]*2,t+1.75,.05);
-  musicTimer=setTimeout(playChord,3400);
-}
+// musique d'ambiance originale (guitare synthétisée, libre de droits)
+let audio=null,musicOn=false,musicTimer=null;
 document.getElementById('music').onclick=e=>{
-  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-  musicOn=!musicOn;
-  e.target.classList.toggle('on',musicOn);
-  e.target.textContent=musicOn?'🎸 Musique : oui':'🎸 Musique d\'ambiance';
-  if(musicOn){audioCtx.resume();playChord();}
-  else clearTimeout(musicTimer);
+  if(musicOn){musicOn=false;clearInterval(musicTimer);e.target.classList.remove('on');return;}
+  audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+  const master=audio.createGain();master.gain.value=.16;
+  const lp=audio.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;
+  master.connect(lp);lp.connect(audio.destination);
+  const chords=[[164.8,246.9,329.6,392],[146.8,220,293.7,369.99],[130.8,196,261.6,329.6],[123.5,185,246.9,293.7]];
+  let ci=0;
+  const play=()=>{
+    const ch=chords[ci++%chords.length],t0=audio.currentTime+.05;
+    ch.concat([ch[2]*2,ch[1]*2]).forEach((f,i)=>{
+      const o=audio.createOscillator(),g=audio.createGain();
+      o.type='triangle';o.frequency.value=f;
+      const t=t0+i*.42;
+      g.gain.setValueAtTime(0,t);
+      g.gain.linearRampToValueAtTime(.5,t+.02);
+      g.gain.exponentialRampToValueAtTime(.001,t+1.7);
+      o.connect(g);g.connect(master);o.start(t);o.stop(t+1.8);
+    });
+  };
+  play();musicTimer=setInterval(play,3400);musicOn=true;e.target.classList.add('on');
 };
-
-const clock=new THREE.Clock();
-function tick(){
-  requestAnimationFrame(tick);
-  const t=clock.getElapsedTime(),dt=Math.min(clock.getDelta(),.05);
-  if(keys['arrowup']||keys['z']||keys['w']){stopTour();targetZ-=.09;clampZ();}
-  if(keys['arrowdown']||keys['s']){stopTour();targetZ+=.09;clampZ();}
-  if(keys['arrowleft']||keys['q']||keys['a'])yaw=Math.min(1.35,yaw+.02);
-  if(keys['arrowright']||keys['d'])yaw=Math.max(-1.35,yaw-.02);
-  if(tour){
-    tourT+=dt;
-    const seg=7,idx=Math.floor(tourT/seg)%(pieces.length+1),local=(tourT%seg)/seg;
-    if(idx<pieces.length){
-      const side=sideOf(idx);
-      targetZ=zOf(idx);
-      targetYaw=local<.35?0:(side<0?Math.PI/2.7:-Math.PI/2.7);
-    }else{targetZ=4.6;targetYaw=0;}
-    clampZ();
+// boucle
+const plaque=document.getElementById('plaque'),
+      pt=document.getElementById('pt'),ps=document.getElementById('ps');
+let lastTitle='';
+scene.onBeforeRenderObservable.add(()=>{
+  const t=performance.now()/1000;
+  if(joyVec.y||joyVec.x){
+    targetZ+=joyVec.y*.22;yaw+=joyVec.x*.04;
+    yaw=Math.max(-1.4,Math.min(1.4,yaw));clampZ();
   }
-  if(joyVec.y||joyVec.x){targetZ+=joyVec.y*.22;yaw-=joyVec.x*.04;
-    yaw=Math.max(-1.35,Math.min(1.35,yaw));clampZ();}
-  camZ+=(targetZ-camZ)*.09;
-  if(targetYaw!==null)yaw+=(targetYaw-yaw)*.04;
-  camera.position.set(0,1.78+Math.sin(t*1.4)*.012,camZ);
-  camera.rotation.order='YXZ';
-  camera.rotation.y=yaw;camera.rotation.x=pitch;
+  if(touring){
+    if(!tourTarget||Math.abs(targetZ-tourTarget.z)<.15){
+      const next=pieces.filter(p=>p.z<targetZ-1).sort((a,b)=>b.z-a.z)[0];
+      if(next){tourTarget=next;targetZ=next.z;yaw=next.side<0?-1.15:1.15;pitch=0;}
+      else stopTour();
+    }
+  }
+  camZ+=(targetZ-camZ)*.055;
+  camera.position.set(Math.sin(t*.5)*.05,1.72+Math.sin(t*1.1)*.015,camZ);
+  camera.rotation.set(pitch,yaw,0);
   lamps.forEach(l=>{
-    const n=Math.sin(t*23+l.seed)*Math.sin(t*7.3+l.seed*2);
-    const dip=(Math.sin(t*.85+l.seed)>0.986)?0.4:1;
-    const v=(0.93+0.07*n)*dip;
+    const v=.94+Math.sin(t*23+l.phase)*.02+Math.sin(t*7.3+l.phase*2)*.04;
     l.spot.intensity=l.base*v;
-    l.cone.material.opacity=.09*v;
-    l.bar.material.color.setHSL(.1,.85,.45+.3*v);
   });
-  chandeliers.forEach(c=>{
-    c.g.rotation.z=Math.sin(t*.6+c.seed)*.012;
-    c.pl.intensity=.75*(0.95+0.05*Math.sin(t*17+c.seed));
-  });
-  dust.rotation.y=t*.004;
-  dust.position.y=Math.sin(t*.25)*.06;
   let best=null,bd=1e9;
-  const lookSide=yaw>0.25?-1:(yaw<-0.25?1:0);
+  const lookSide=yaw<-0.25?-1:(yaw>0.25?1:0);
   pieces.forEach(p=>{
     let d=Math.abs(p.z-camZ);
     if(lookSide!==0&&p.side!==lookSide)d+=3.4;
     if(d<bd){bd=d;best=p;}
   });
-  if(best&&bd<4.8){pt.textContent=best.title;ps.textContent=best.sub+' — Rémi Chauvin';plaque.classList.add('show');}
-  else plaque.classList.remove('show');
-  renderer.render(scene,camera);
-}
-tick();
-</script>
-</body>
-</html>
+  if(best&&bd<4.8){
+    if(best.title!==lastTitle){pt.textContent=best.title;ps.textContent=best.sub+' — Rémi Chauvin';lastTitle=best.title;}
+    plaque.classList.add('show');
+  }else plaque.classList.remove('show');
+});
+engine.runRenderLoop(()=>scene.render());
+addEventListener('resize',()=>engine.resize());
+</script></body></html>
