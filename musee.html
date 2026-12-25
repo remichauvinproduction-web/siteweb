@@ -46,9 +46,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#050505;color:#f2ead9;
 <div id="joy"><div id="stick"></div></div>
 <div id="dock"><button id="back">← Reculer</button><button id="tour">▶ Visite guidée</button><button id="music">🎸 Musique d'ambiance</button><button id="fwd">Avancer →</button></div>
 <div id="loader"><div class="k">Rémi Production</div><h1>La Galerie</h1><p>On allume les lampes…</p><div id="barwrap"><div id="bar"></div></div><div id="loadpct">0 %</div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const roomsData=[
  {
   "name": "Salle I",
@@ -381,10 +383,12 @@ const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.35;
 const scene=new THREE.Scene();
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;
 scene.background=new THREE.Color(0xd9cdb2);
 scene.fog=new THREE.Fog(0xd9cdb2,45,110);
 const camera=new THREE.PerspectiveCamera(62,1,0.1,120);
@@ -416,7 +420,7 @@ function procTexture(kind){
       x.strokeRect(Math.random()*512,Math.random()*512,60+Math.random()*140,60+Math.random()*140);}
   }
   const t=new THREE.CanvasTexture(cv);
-  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.encoding=THREE.sRGBEncoding;
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.colorSpace=THREE.SRGBColorSpace;
   return t;
 }
 
@@ -425,7 +429,7 @@ function pbr(name,rx,ry){
   const L=new THREE.TextureLoader();
   const mk=(suffix,srgb)=>{const t=L.load(`assets/textures/${name}-${suffix}.jpg`);
     t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;
-    if(srgb)t.encoding=THREE.sRGBEncoding;return t;};
+    if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t;};
   return {map:mk('color',true),normalMap:mk('normal'),roughnessMap:mk('rough')};
 }
 const marblePBR=pbr('marble',3,40),plasterPBR=pbr('plaster',24,2),woodPBR=pbr('wood',2,1);
@@ -449,9 +453,9 @@ const left=plane(L,H,wallMat);left.rotation.y=Math.PI/2;left.position.set(-W/2,H
 const right=plane(L,H,wallMat);right.rotation.y=-Math.PI/2;right.position.set(W/2,H/2,-L/2+Z0);scene.add(right);
 const end=plane(W,H,panelMat);end.position.set(0,H/2,-L+Z0);scene.add(end);
 const start=plane(W,H,wallMat);start.rotation.y=Math.PI;start.position.set(0,H/2,Z0);scene.add(start);
-scene.add(new THREE.AmbientLight(0xfff2dd,1.15));
-scene.add(new THREE.HemisphereLight(0xfff6e0,0x8a7a5f,.75));
-const sun=new THREE.DirectionalLight(0xfff1d6,.55);sun.position.set(6,12,4);scene.add(sun);
+scene.add(new THREE.AmbientLight(0xfff2dd,.55));
+scene.add(new THREE.HemisphereLight(0xfff6e0,0x8a7a5f,.5));
+const sun=new THREE.DirectionalLight(0xfff1d6,1.6);sun.position.set(6,12,4);scene.add(sun);
 
 // panneaux muraux, plinthes, corniches, colonnes, poutres
 for(const side of[-1,1]){
@@ -533,7 +537,7 @@ pieces.forEach((p,i)=>{
     const mat2=new THREE.Mesh(new THREE.PlaneGeometry(w+.04,h+.04),
       new THREE.MeshStandardMaterial({color:0xf3ecdc,roughness:.9}));
     mat2.position.z=.07;g.add(mat2);
-    tex.encoding=THREE.sRGBEncoding;
+    tex.colorSpace=THREE.SRGBColorSpace;
     const art=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
       new THREE.MeshBasicMaterial({map:tex}));
     art.position.z=.085;art.userData={z,side};g.add(art);artMeshes.push(art);
@@ -549,12 +553,12 @@ pieces.forEach((p,i)=>{
       arm.rotation.x=Math.PI/2.4;arm.position.set(dx*Math.min(w,1.8)/2,h/2+.34,.2);g.add(arm);
     }
     const cone={material:{opacity:0}};
-    const spot=new THREE.SpotLight(0xffe3b0,2.6,13,.68,.5,1.1);
+    const spot=new THREE.SpotLight(0xffe3b0,55,13,.68,.5,1.6);
     spot.position.set(0,h/2+.55,.65);
     spot.target.position.set(0,-.1,0);
     spot.castShadow=true;spot.shadow.mapSize.set(1024,1024);
     g.add(spot);g.add(spot.target);
-    lamps.push({spot,bar,cone,base:2.6,seed:Math.random()*100});
+    lamps.push({spot,bar,cone,base:55,seed:Math.random()*100});
     loaded++;
     const pct=Math.round(loaded/pieces.length*100);
     const barEl=document.getElementById('bar'),lp=document.getElementById('loadpct');
@@ -620,8 +624,8 @@ roomsData.forEach((r,ri)=>{
 });
 
 // Modèles 3D gratuits CC0 : polyhaven.com (Chandelier_01, anthurium_botany_01, antique_ceramic_vase_01)
-if(THREE.GLTFLoader){
-  const gl=new THREE.GLTFLoader();
+{
+  const gl=new GLTFLoader();
   gl.load('assets/models/Chandelier_01/Chandelier_01.gltf',g=>{
     for(let z=-4;z>cursor+6;z-=18){
       const c=g.scene.clone();c.scale.setScalar(2.6);
