@@ -63,7 +63,7 @@ roomsData.forEach((r,ri)=>r.pieces.forEach((p,pi)=>{
 }));
 const canvas=document.getElementById('c');
 const engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:false});
-engine.setHardwareScalingLevel(1/Math.min(window.devicePixelRatio||1,2));
+engine.setHardwareScalingLevel(1/Math.min(window.devicePixelRatio||1,1.5));
 const scene=new BABYLON.Scene(engine);
 scene.clearColor=new BABYLON.Color4(.91,.87,.78,1);
 scene.fogMode=BABYLON.Scene.FOGMODE_LINEAR;scene.fogStart=45;scene.fogEnd=115;
@@ -78,8 +78,7 @@ const hemi=new BABYLON.HemisphericLight('hemi',new BABYLON.Vector3(0,1,0),scene)
 hemi.intensity=.95;hemi.diffuse=new BABYLON.Color3(1,.96,.88);hemi.groundColor=new BABYLON.Color3(.55,.47,.36);
 const sun=new BABYLON.DirectionalLight('sun',new BABYLON.Vector3(-.35,-1,.25),scene);
 sun.position=new BABYLON.Vector3(8,14,6);sun.intensity=1.15;sun.diffuse=new BABYLON.Color3(1,.94,.82);
-const shadows=new BABYLON.ShadowGenerator(1024,sun);
-shadows.useBlurExponentialShadowMap=true;shadows.blurKernel=24;
+
 // matériaux PBR (textures CC0 ambientCG + Poly Haven)
 function pbrMat(name,tex,rx,ry,color,rough,metal){
   const m=new BABYLON.PBRMaterial(name,scene);
@@ -200,7 +199,7 @@ pieces.forEach(p=>{
     const artMat=new BABYLON.StandardMaterial('art',scene);
     tex.gammaSpace=true;
     artMat.diffuseTexture=tex;artMat.emissiveTexture=tex;
-    artMat.emissiveColor=new BABYLON.Color3(.96,.96,.96);artMat.disableLighting=true;
+    artMat.emissiveColor=new BABYLON.Color3(.38,.38,.38);
     const art=BABYLON.MeshBuilder.CreatePlane('art',{width:w,height:h},scene);
     art.position.z=.045;art.material=artMat;art.parent=g;
     art.metadata={z:p.z,side:p.side};artMeshes.push(art);
@@ -213,8 +212,8 @@ pieces.forEach(p=>{
     bulb.rotation.z=Math.PI/2;bulb.position.set(0,h/2+.29,.34);bulb.material=bulbMat;bulb.parent=g;
     const spot=new BABYLON.SpotLight('spot',new BABYLON.Vector3(0,h/2+.4,.85),
       new BABYLON.Vector3(0,-.55,-1),1.15,.55,scene);
-    spot.parent=g;spot.intensity=14;spot.diffuse=BABYLON.Color3.FromHexString('#ffe3b0');
-    lamps.push({spot,bulbMat,base:14,phase:Math.random()*100});
+    spot.parent=g;spot.intensity=0;spot.setEnabled(false);spot.diffuse=BABYLON.Color3.FromHexString('#ffe3b0');
+    lamps.push({spot,bulbMat,base:14,phase:Math.random()*100,z:p.z});
     // plaque dorée sous le tableau
     const pl=textPlane([[58,'#171207',0,p.title]],Math.min(w+.3,2.6),.34);
     pl.material.diffuseTexture.getContext().fillStyle='#c9a45c';
@@ -235,7 +234,7 @@ BABYLON.SceneLoader.ImportMeshAsync('','assets/models/Chandelier_01/','Chandelie
   const root=res.meshes[0];
   for(let z=-5;z>cursor+6;z-=18){
     const c=root.clone('chandelier',null);
-    c.scaling.setAll(2.6);c.position.set(0,H-2.3,z);
+    c.scaling.setAll(1.5);c.position.set(0,H-1.15,z);
     c.getChildMeshes().forEach(m=>{m.receiveShadows=true;});
   }
   root.setEnabled(false);
@@ -357,10 +356,14 @@ scene.onBeforeRenderObservable.add(()=>{
   }
   camZ+=(targetZ-camZ)*.055;
   camera.position.set(Math.sin(t*.5)*.05,1.72+Math.sin(t*1.1)*.015,camZ);
-  camera.rotation.set(pitch,yaw,0);
+  camera.rotation.set(pitch,Math.PI+yaw,0);
   lamps.forEach(l=>{
-    const v=.94+Math.sin(t*23+l.phase)*.02+Math.sin(t*7.3+l.phase*2)*.04;
-    l.spot.intensity=l.base*v;
+    const near=Math.abs(l.z-camZ)<16;
+    if(near!==l.spot.isEnabled())l.spot.setEnabled(near);
+    if(near){
+      const v=.94+Math.sin(t*23+l.phase)*.02+Math.sin(t*7.3+l.phase*2)*.04;
+      l.spot.intensity=l.base*v;
+    }
   });
   let best=null,bd=1e9;
   const lookSide=yaw<-0.25?-1:(yaw>0.25?1:0);
