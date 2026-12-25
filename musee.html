@@ -28,6 +28,20 @@
 #contact h2{font-weight:400;font-size:34px;margin:6px 0}
 #contact p{color:#cfc3a5;font-style:italic}
 #contact a{color:#ffd98a;text-decoration:none}
+#doors{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 30%,rgba(255,217,138,.14),transparent 55%),linear-gradient(180deg,#241b10,#0d0a06);padding:24px;text-align:center}
+#doors h1{font-weight:400;font-size:clamp(34px,8vw,58px);margin:0}
+#doors .k{letter-spacing:6px;color:#c9a45c;font-size:11px;text-transform:uppercase;font-family:Helvetica,Arial,sans-serif}
+#doors p{color:#cfc3a5;font-style:italic;margin:0}
+#doorrow{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;max-width:980px}
+.door{width:150px;height:250px;border:2px solid #c9a45c;border-radius:90px 90px 8px 8px;background:linear-gradient(180deg,#3a2c17,#171207);color:#f6eeda;cursor:pointer;font-family:Georgia,serif;padding:26px 10px;transition:transform .25s,box-shadow .25s}
+.door:hover,.door:active{transform:translateY(-6px) scale(1.03);box-shadow:0 22px 50px rgba(0,0,0,.65),0 0 34px rgba(255,217,138,.25)}
+.door b{display:block;font-weight:400;font-size:21px;margin:12px 0 6px}
+.door span{color:#c9b98f;font-style:italic;font-size:13px}
+.door .num{color:#ffd98a;font-size:26px}
+#surprise{background:linear-gradient(180deg,#e8cf96,#c9a45c);color:#171207;border:0;border-radius:999px;padding:14px 28px;font-size:16px;font-family:Georgia,serif;cursor:pointer;font-weight:bold}
+#zoom{position:fixed;inset:0;z-index:7;background:rgba(5,4,2,.94);display:none;align-items:center;justify-content:center;cursor:zoom-out}
+#zoom img{max-width:98vw;max-height:96vh;object-fit:contain}
+#mapbtn{position:fixed;top:14px;right:14px;z-index:4;background:rgba(16,12,7,.68);color:#f6eeda;border:1px solid rgba(201,164,92,.55);border-radius:999px;padding:11px 18px;font-family:Georgia,serif;cursor:pointer}
 #loader{position:fixed;inset:0;background:radial-gradient(ellipse at center,#2a2114,#0d0a06 78%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .8s;z-index:5}
 #loader .k{letter-spacing:5px;text-transform:uppercase;font-size:11px;color:#c9a45c;font-family:Helvetica,Arial,sans-serif}
 #loader h1{margin:0;font-weight:400;font-size:44px}
@@ -51,6 +65,15 @@
   </div>
   <div id="plaque"><b id="pt"></b><span id="ps"></span></div>
 </div>
+<button id="mapbtn">🗺️ Salles</button>
+<div id="doors">
+  <div class="k">Rémi Production présente</div>
+  <h1>La Galerie</h1>
+  <p>Choisissez une porte… ou laissez le hasard vous guider.</p>
+  <div id="doorrow"></div>
+  <button id="surprise">✨ Surprends-moi</button>
+</div>
+<div id="zoom"><img id="zoomimg" alt=""></div>
 <div id="dock">
 <button id="prev">◀ Précédent</button>
 <button id="tour">▶ Visite guidée</button>
@@ -148,6 +171,29 @@ document.getElementById('music').onclick=e=>{
   };
   play();musicTimer=setInterval(play,3400);musicOn=true;e.target.classList.add('on');
 };
+// exploration : portes des salles, surprise, zoom détail
+const doorsEl=document.getElementById('doors'),doorrow=document.getElementById('doorrow');
+roomsData.forEach((r,ri)=>{
+  const b=document.createElement('button');b.className='door';
+  b.innerHTML=`<span class="num">${['I','II','III','IV','V'][ri]}</span><b>${r.theme}</b><span>${r.pieces.length} tableaux</span>`;
+  b.onclick=()=>{
+    idx=steps.findIndex(s=>s.room===r);
+    doorsEl.style.display='none';show(1);
+  };
+  doorrow.appendChild(b);
+});
+document.getElementById('surprise').onclick=()=>{
+  const artsIdx=steps.map((s,i)=>s.type==='art'?i:-1).filter(i=>i>=0);
+  idx=artsIdx[Math.floor(Math.random()*artsIdx.length)];
+  doorsEl.style.display='none';show(1);
+};
+document.getElementById('mapbtn').onclick=()=>{stopTour();doorsEl.style.display='flex';};
+photo.style.cursor='zoom-in';
+photo.onclick=()=>{
+  document.getElementById('zoomimg').src=photo.src;
+  document.getElementById('zoom').style.display='flex';
+};
+document.getElementById('zoom').onclick=e=>{e.currentTarget.style.display='none';};
 // chargement avec barre de progression
 let loaded=0;const arts=steps.filter(s=>s.type==='art');
 arts.slice(0,14).forEach(s=>{
