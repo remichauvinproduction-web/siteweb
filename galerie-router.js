@@ -117,38 +117,110 @@ async function galleryInsights(request, env) {
   } catch { return json({ error: 'Statistiques indisponibles. Vérifiez la migration D1 0002.' }, 503); }
 }
 
-async function media(request, env) {
-  const key = new URL(request.url).pathname.slice('/api/media/'.length);
-  if (!/^galeries\/[a-z0-9-]+\/[a-zA-Z0-9._-]+$/.test(key) || key.includes('..')) return json({ error:'Fichier invalide.' }, 400);
-  if (request.method === 'GET' || request.method === 'HEAD') {
-    const object = await env.GALLERY_MEDIA.get(key);
-    if (!object) return json({ error:'Fichier introuvable.' }, 404);
-    if (object.customMetadata?.variant === 'original') {
-      const galleryResponse = await fetch(new URL('/data/galeries/' + encodeURIComponent(key.split('/')[1]) + '.json', 'https://' + env.PAGES_ORIGIN));
-      const gallery = galleryResponse.ok ? await galleryResponse.json() : null;
-      if (!gallery || gallery.allowDownloads === false || gallery.shopEnabled === true) return json({ error:'Le téléchargement direct des originaux est désactivé pour cette galerie.' }, 403);
+// Photo storage uses Workers KV (free plan, no R2 subscription needed).
+// KV values are capped at 25 MiB, so larger originals (RAW) are split into
+// 20 MiB chunks under "<key>#<n>" and reassembled on read.
+const KV_CHUNK_BYTES = 20 * 1024 * 1024;
+const MAX_MEDIA_BYTES = 90 * 1024 * 1024;
+
+async function kvPutMedia(env, key, bytes, metadata) {
+  const previous = await env.GALLERY_KV.getWithMetadata(key, { type: 'arrayBuffer' }).catch(() => null);
+  const previousChunks = Number(previous?.metadata?.chunks || 1);
+  const chunks = Math.max(1, Math.ceil(bytes.byteLength / KV_CHUNK_BYTES));
+  if (chunks === 1) {
+    await env.GALLERY_KV.put(key, bytes, { metadata: { ...metadata, chunks: 1 } });
+  } else {
+    for (let i = 0; i < chunks; i++) {
+      await env.GALLERY_KV.put(`${key}#${i}`, bytes.slice(i * KV_CHUNK_BYTES, (i + 1) * KV_CHUNK_BYTES), { metadata: { chunk: i } });
     }
-    const isOriginal = object.customMetadata?.variant === 'original';
-    const headers = new Headers({ 'Cache-Control':isOriginal?'private, no-store':'public, max-age=31536000, immutable', 'X-Content-Type-Options':'nosniff' });
-    object.writeHttpMetadata(headers); headers.set('etag', object.httpEtag);
-    return new Response(request.method === 'HEAD' ? null : object.body, { headers });
+    await env.GALLERY_KV.put(key, new ArrayBuffer(0), { metadata: { ...metadata, chunks } });
   }
-  if (request.method !== 'PUT') return json({ error:'Méthode non autorisée.' }, 405);
+  for (let i = chunks; i < previousChunks; i++) {
+    await env.GALLERY_KV.delete(`${key}#${i}`).catch(() => {});
+  }
+}
+
+async function kvGetMedia(env, key) {
+  const first = await env.GALLERY_KV.getWithMetadata(key, { type: 'arrayBuffer' });
+  if (!first || (!first.value && !first.metadata)) return null;
+  const metadata = first.metadata || {};
+  const chunks = Number(metadata.chunks || 1);
+  if (chunks <= 1) return first.value ? { bytes: first.value, metadata } : null;
+  const parts = [];
+  let total = 0;
+  for (let i = 0; i < chunks; i++) {
+    const part = await env.GALLERY_KV.get(`${key}#${i}`, { type: 'arrayBuffer' });
+    if (!part) return null;
+    parts.push(new Uint8Array(part));
+    total += part.byteLength;
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const part of parts) { bytes.set(part, offset); offset += part.byteLength; }
+  return { bytes: bytes.buffer, metadata };
+}
+
+async function kvDeleteMedia(env, key) {
+  const first = await env.GALLERY_KV.getWithMetadata(key, { type: 'arrayBuffer' }).catch(() => null);
+  const chunks = Number(first?.metadata?.chunks || 1);
+  if (chunks > 1) {
+    for (let i = 0; i < chunks; i++) await env.GALLERY_KV.delete(`${key}#${i}`).catch(() => {});
+  }
+  await env.GALLERY_KV.delete(key);
+}
+
+async function requireGalleryManager(request) {
   if (!validOrigin(request)) return json({ error:'Origine non autorisée.' }, 403);
   const token = request.headers.get('Authorization')?.replace(/^Bearer\s+/i, '');
   if (!token) return json({ error:'Connexion requise.' }, 401);
   const auth = await fetch('https://api.github.com/repos/remichauvinproduction-web/siteweb', { headers:{ Authorization:`Bearer ${token}`, Accept:'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28' } });
   if (!auth.ok || !(await auth.json()).permissions?.push) return json({ error:'Droits de gestion requis.' }, 403);
+  return null;
+}
+
+async function media(request, env) {
+  const key = new URL(request.url).pathname.slice('/api/media/'.length);
+  if (!/^galeries\/[a-z0-9-]+\/[a-zA-Z0-9._-]+$/.test(key) || key.includes('..')) return json({ error:'Fichier invalide.' }, 400);
+  if (!env.GALLERY_KV) return json({ error:'Stockage photo indisponible. Vérifiez le binding KV GALLERY_KV.' }, 503);
+  if (request.method === 'GET' || request.method === 'HEAD') {
+    const object = await kvGetMedia(env, key).catch(() => null);
+    if (!object) return json({ error:'Fichier introuvable.' }, 404);
+    const isOriginal = object.metadata?.variant === 'original';
+    if (isOriginal) {
+      const galleryResponse = await fetch(new URL('/data/galeries/' + encodeURIComponent(key.split('/')[1]) + '.json', 'https://' + env.PAGES_ORIGIN));
+      const gallery = galleryResponse.ok ? await galleryResponse.json() : null;
+      if (!gallery || gallery.allowDownloads === false || gallery.shopEnabled === true) return json({ error:'Le téléchargement direct des originaux est désactivé pour cette galerie.' }, 403);
+    }
+    const headers = new Headers({
+      'Content-Type': object.metadata?.contentType || 'application/octet-stream',
+      'Cache-Control': isOriginal ? 'private, no-store' : 'public, max-age=31536000, immutable',
+      'X-Content-Type-Options': 'nosniff'
+    });
+    return new Response(request.method === 'HEAD' ? null : object.bytes, { headers });
+  }
+  if (request.method === 'DELETE') {
+    const denied = await requireGalleryManager(request);
+    if (denied) return denied;
+    try {
+      await kvDeleteMedia(env, key);
+      return json({ ok:true });
+    } catch { return json({ error:'Suppression du fichier impossible.' }, 503); }
+  }
+  if (request.method !== 'PUT') return json({ error:'Méthode non autorisée.' }, 405);
+  const denied = await requireGalleryManager(request);
+  if (denied) return denied;
   const type = request.headers.get('Content-Type')?.split(';')[0] || 'application/octet-stream';
   const allowed = /^(image\/(jpeg|png|webp|avif|tiff)|application\/(octet-stream|x-.*)|image\/x-.*)$/i;
   if (!allowed.test(type)) return json({ error:'Format de fichier non autorisé.' }, 415);
   const length = Number(request.headers.get('Content-Length') || 0);
-  if (length > 500 * 1024 * 1024) return json({ error:'Fichier trop volumineux (limite 500 Mo).' }, 413);
+  if (length > MAX_MEDIA_BYTES) return json({ error:'Fichier trop volumineux (limite 90 Mo par photo).' }, 413);
   try {
+    const bytes = await request.arrayBuffer();
+    if (bytes.byteLength > MAX_MEDIA_BYTES) return json({ error:'Fichier trop volumineux (limite 90 Mo par photo).' }, 413);
     const variant = request.headers.get('X-Gallery-Variant') === 'original' ? 'original' : 'web';
-    await env.GALLERY_MEDIA.put(key, request.body, { httpMetadata:{ contentType:type, cacheControl:'public, max-age=31536000, immutable' }, customMetadata:{ variant, gallerySlug:key.split('/')[1] } });
+    await kvPutMedia(env, key, bytes, { contentType:type, variant, gallerySlug:key.split('/')[1] });
     return json({ ok:true, url:'/api/media/'+key });
-  } catch { return json({ error:'Stockage photo indisponible. Vérifiez le binding R2 GALLERY_MEDIA.' }, 503); }
+  } catch { return json({ error:'Stockage photo indisponible. Vérifiez le binding KV GALLERY_KV.' }, 503); }
 }
 
 async function createGalleryCheckout(request, env) {
@@ -198,12 +270,12 @@ async function purchasedFile(request, env) {
   if (!stripeResponse.ok || session.payment_status !== 'paid' || session.metadata?.gallery_slug !== order.gallery_slug) return json({ error:'Paiement non confirmé.' }, 402);
   const keys = JSON.parse(order.media_keys);
   if (photo >= keys.length) return json({ error:'Fichier introuvable dans cette commande.' }, 404);
-  const object = await env.GALLERY_MEDIA.get(keys[photo]);
+  if (!env.GALLERY_KV) return json({ error:'Stockage photo indisponible.' }, 503);
+  const object = await kvGetMedia(env, keys[photo]).catch(() => null);
   if (!object) return json({ error:'Fichier haute définition introuvable.' }, 404);
   const fileName = keys[photo].split('/').pop().replace(/[^a-zA-Z0-9._-]/g, '-');
-  const headers = new Headers({ 'Cache-Control':'private, no-store', 'Content-Disposition':`attachment; filename="${fileName}"`, 'X-Gallery-Original-Name':fileName, 'X-Content-Type-Options':'nosniff' });
-  object.writeHttpMetadata(headers);
-  return new Response(object.body, { headers });
+  const headers = new Headers({ 'Content-Type': object.metadata?.contentType || 'application/octet-stream', 'Cache-Control':'private, no-store', 'Content-Disposition':`attachment; filename="${fileName}"`, 'X-Gallery-Original-Name':fileName, 'X-Content-Type-Options':'nosniff' });
+  return new Response(object.bytes, { headers });
 }
 
 export default {
@@ -222,6 +294,20 @@ export default {
     const host = incoming.hostname.toLowerCase();
     if (!host.endsWith(SUFFIX)) return new Response('Hôte inconnu', { status: 404 });
     const slug = host.slice(0, -SUFFIX.length);
+    if (slug === 'galerie' || slug === 'gallerie' || slug === 'me') {
+      const upstream = new URL(incoming);
+      upstream.hostname = env.PAGES_ORIGIN;
+      upstream.port = '';
+      if (incoming.pathname === '/') upstream.pathname = slug === 'me' ? '/musee' : '/gallerie';
+      return fetch(new Request(upstream, request));
+    }
+    if (slug === 'ressources') {
+      const upstream = new URL(incoming);
+      upstream.hostname = env.PAGES_ORIGIN;
+      upstream.port = '';
+      if (incoming.pathname === '/') upstream.pathname = '/ressources';
+      return fetch(new Request(upstream, request));
+    }
     // A wildcard route also receives requests for pre-existing proxied hosts.
     // Preserve those hosts, and unknown subdomains, by sending them to their DNS origin.
     if (!slug || slug.includes('.') || RESERVED.has(slug) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
