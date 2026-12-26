@@ -57,16 +57,16 @@
 .delivery__close,.delivery__nav{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(14px)}
 
 /* Glass clair — pas de noir/jaune */
-.delivery{background:linear-gradient(160deg,#fdf6ec,#eef2ff 45%,#e6f7f2);color:#1c1e26}
+.delivery{background:linear-gradient(160deg,#f4efe8,#e9e1d6 45%,#ddd2c2);color:#2e2a24}
 .delivery__top{background:rgba(255,255,255,.5);border-bottom:1px solid rgba(255,255,255,.7)}
-.delivery__badge{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);color:#3c4052}
-.delivery__badge i{background:#7c5cff}
-.delivery__intro .kicker{color:#7c5cff}
-.delivery__meta,.delivery__description,.delivery__toolbar,.delivery__signature{color:#5a5e6e}
-.delivery__photo{border:1px solid rgba(255,255,255,.7);box-shadow:0 18px 44px rgba(90,90,160,.18)}
-.delivery__download-dialog{background:rgba(255,255,255,.6);color:#1c1e26;border:1px solid rgba(255,255,255,.8)}
-.delivery__download-dialog p{color:#5a5e6e}
-.delivery__download-dialog .input{background:rgba(255,255,255,.7);color:#1c1e26}
-.delivery__message{background:rgba(255,255,255,.7);color:#1c1e26}
-.delivery__filter{color:#5a5e6e}
-.delivery__filter[aria-pressed=true],.delivery__filter:hover{color:#7c5cff;border-color:#7c5cff}
+.delivery__badge{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);color:#4a4238}
+.delivery__badge i{background:#8b7355}
+.delivery__intro .kicker{color:#8b7355}
+.delivery__meta,.delivery__description,.delivery__toolbar,.delivery__signature{color:#6f6659}
+.delivery__photo{border:1px solid rgba(255,255,255,.7);box-shadow:0 18px 44px rgba(120,100,80,.20)}
+.delivery__download-dialog{background:rgba(255,255,255,.6);color:#2e2a24;border:1px solid rgba(255,255,255,.8)}
+.delivery__download-dialog p{color:#6f6659}
+.delivery__download-dialog .input{background:rgba(255,255,255,.7);color:#2e2a24}
+.delivery__message{background:rgba(255,255,255,.7);color:#2e2a24}
+.delivery__filter{color:#6f6659}
+.delivery__filter[aria-pressed=true],.delivery__filter:hover{color:#8b7355;border-color:#8b7355}
