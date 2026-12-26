@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Galeries — Rémi Production</title><meta name="description" content="Accédez à votre galerie photo Rémi Production avec votre e-mail.">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#080808;color:#f5f2ea;font-family:Helvetica,Arial,sans-serif;min-height:100vh}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#141005,#080808 45%,#10131c);color:#f5f2ea;font-family:Helvetica,Arial,sans-serif;min-height:100vh}
 body:before{content:"";position:fixed;inset:0;background:radial-gradient(900px 500px at 85% -10%,rgba(255,196,0,.22),transparent 60%),radial-gradient(700px 500px at -10% 100%,rgba(255,196,0,.10),transparent 60%);pointer-events:none}
 header{position:relative;padding:64px 24px 8px;max-width:1180px;margin:auto}
 .k{letter-spacing:.45em;text-transform:uppercase;font-size:11px;color:#ffc400;font-weight:bold}
@@ -9,19 +9,19 @@ h1{font-size:clamp(44px,9vw,92px);line-height:.95;margin:14px 0 10px;font-weight
 h1 em{font-style:normal;color:transparent;-webkit-text-stroke:2px #ffc400}
 header p{color:#b9b3a4;font-size:17px;max-width:560px;line-height:1.55}
 .grid{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px;max-width:1180px;margin:36px auto;padding:0 24px 70px}
-.card{position:relative;border:1px solid #262626;padding:0;border-radius:24px;overflow:hidden;cursor:pointer;background:#111;text-align:left;transition:transform .35s,border-color .35s}
+.card{position:relative;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.25);padding:0;border-radius:24px;overflow:hidden;cursor:pointer;background:#111;text-align:left;transition:transform .35s,border-color .35s}
 .card:hover{transform:translateY(-6px);border-color:#ffc400}
 .card img{width:100%;height:340px;object-fit:cover;display:block;filter:saturate(1.05)}
 .card .veil{position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.88))}
 .ct{position:absolute;left:22px;right:22px;bottom:48px;font-size:30px;font-weight:800;color:#fff;letter-spacing:-.02em}
 .cn{position:absolute;left:22px;bottom:20px;color:#ffc400;font-size:13px;letter-spacing:.18em;text-transform:uppercase;font-weight:bold}
 .arrow{position:absolute;top:18px;right:18px;width:44px;height:44px;border-radius:50%;background:#ffc400;color:#111;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold}
-.empty{grid-column:1/-1;border:1px dashed #3a3a3a;border-radius:24px;padding:56px 28px;text-align:center;color:#b9b3a4;font-size:17px;line-height:1.6}
+.empty{grid-column:1/-1;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:24px;padding:56px 28px;text-align:center;color:#b9b3a4;font-size:17px;line-height:1.6}
 .empty b{color:#fff;display:block;font-size:24px;margin-bottom:8px}
-dialog{border:1px solid #333;border-radius:26px;background:#101010;color:#f5f2ea;padding:34px;max-width:min(92vw,430px);width:100%}
+dialog{border:1px solid rgba(255,255,255,.25);border-radius:26px;background:rgba(24,24,28,.55);backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px) saturate(1.5);box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.3);color:#f5f2ea;padding:34px;max-width:min(92vw,430px);width:100%}
 dialog::backdrop{background:rgba(0,0,0,.8);backdrop-filter:blur(6px)}
 dialog h2{margin:0 0 8px;font-size:30px;letter-spacing:-.02em}dialog p{color:#b9b3a4;font-size:14px;line-height:1.6}
-input{width:100%;padding:16px;border-radius:14px;border:1px solid #3a3a3a;background:#080808;color:#fff;font-size:16px;margin:14px 0}
+input{width:100%;padding:16px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);backdrop-filter:blur(10px);color:#fff;font-size:16px;margin:14px 0}
 input:focus{outline:2px solid #ffc400;border-color:transparent}
 .go{width:100%;padding:16px;border:0;border-radius:999px;background:#ffc400;color:#111;font-weight:800;font-size:16px;cursor:pointer;text-transform:uppercase;letter-spacing:.06em}
 .err{color:#ff9d8a;font-size:14px;min-height:20px}
@@ -30,7 +30,7 @@ footer{position:relative;text-align:center;color:#77705f;padding:0 20px 44px;fon
 <header><div class="k">Rémi Production</div><h1>Vos<br><em>galeries</em></h1>
 <p>Choisissez votre galerie, entrez votre e-mail, et retrouvez vos photos en pleine qualité.</p></header>
 <main class="grid" id="grid"><div class="empty"><b>Chargement des galeries…</b>Un instant.</div></main>
-<footer>Rémi Chauvin — créateur audiovisuel, Vendée / Loire-Atlantique · <a href="https://me.remiproduction.fr">Ma carte de visite</a> · <a href="https://www.instagram.com/remi.prod">@remi.prod</a></footer>
+<footer>Rémi Chauvin — créateur audiovisuel, Vendée / Loire-Atlantique · <a href="https://me.remiproduction.fr">Ma carte de visite</a> · <a href="https://www.instagram.com/remi.prod">@remi.prod</a> · <a href="/admin/">Admin</a></footer>
 <dialog id="gate"><form id="f"><h2 id="gt"></h2>
 <p>Entrez votre adresse e-mail pour accéder à cette galerie. Elle est conservée par Rémi Production pour vous recontacter au sujet de vos photos, sans publicité.</p>
 <input id="email" type="email" required maxlength="254" placeholder="vous@exemple.fr" autocomplete="email">

@@ -44,3 +44,14 @@
 .delivery__download-error{color:var(--danger)!important}
 @media(max-width:760px){.delivery__grid{columns:2 150px;column-gap:8px}.delivery__photo{margin-bottom:8px}.delivery__main{padding-top:2.5rem}.delivery__content{margin-top:2.5rem}.delivery__viewer figure{padding:4rem 1rem 5rem}.delivery__nav--prev{left:.5rem}.delivery__nav--next{right:.5rem}}
 @media(max-width:380px){.delivery__grid{columns:1}}
+
+/* Effet glass — galerie client */
+.delivery{background:linear-gradient(160deg,#141005,#080808 45%,#10131c);background-attachment:fixed}
+.delivery__top{background:rgba(16,16,20,.45);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);border-bottom:1px solid rgba(255,255,255,.14);position:sticky;top:0;z-index:10}
+.delivery__badge{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);backdrop-filter:blur(12px);border-radius:999px;padding:.45rem .9rem}
+.delivery__photo{border-radius:20px;border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.delivery__photo-actions button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5)}
+.delivery__actions .btn{backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4)}
+.delivery__download-dialog{background:rgba(24,24,28,.55);backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px) saturate(1.5);border:1px solid rgba(255,255,255,.25);border-radius:26px}
+.delivery__message{background:rgba(24,24,28,.6);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.22)}
+.delivery__close,.delivery__nav{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(14px)}
