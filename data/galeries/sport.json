@@ -1,0 +1,37 @@
+{
+ "title": "Sport",
+ "description": "Galerie Sport de Rémi Production — 6 photos. Ajoutez vos préférées à la sélection, puis téléchargez-les.",
+ "allowDownloads": true,
+ "photos": [
+  {
+   "image": "/assets/galerie/post-23.jpg",
+   "label": "Motocross — @malik__bethuys",
+   "alt": "Fresnay en Retz"
+  },
+  {
+   "image": "/assets/galerie/post-25.jpg",
+   "label": "Derby cross",
+   "alt": "Machecoul"
+  },
+  {
+   "image": "/assets/galerie/post-26.jpg",
+   "label": "UBG",
+   "alt": "Équestre"
+  },
+  {
+   "image": "/assets/galerie/post-28.jpg",
+   "label": "Basket — @elia_lgp",
+   "alt": "Match"
+  },
+  {
+   "image": "/assets/galerie/post-29.jpg",
+   "label": "Joueuses U18 — @fc.bourgneuf",
+   "alt": "Football"
+  },
+  {
+   "image": "/assets/galerie/post-36.jpg",
+   "label": "Motocross — @wolf_mx_team",
+   "alt": "Fresnay en Retz"
+  }
+ ]
+}

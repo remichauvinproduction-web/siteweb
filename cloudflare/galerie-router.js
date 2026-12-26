@@ -222,11 +222,11 @@ export default {
     const host = incoming.hostname.toLowerCase();
     if (!host.endsWith(SUFFIX)) return new Response('Hôte inconnu', { status: 404 });
     const slug = host.slice(0, -SUFFIX.length);
-    if (slug === 'galerie' || slug === 'gallerie') {
+    if (slug === 'galerie' || slug === 'gallerie' || slug === 'me') {
       const upstream = new URL(incoming);
       upstream.hostname = env.PAGES_ORIGIN;
       upstream.port = '';
-      if (incoming.pathname === '/') upstream.pathname = '/musee';
+      if (incoming.pathname === '/') upstream.pathname = slug === 'me' ? '/musee' : '/gallerie';
       return fetch(new Request(upstream, request));
     }
     if (slug === 'ressources') {

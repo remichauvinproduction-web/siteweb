@@ -1,0 +1,47 @@
+{
+ "title": "Événements",
+ "description": "Galerie Événements de Rémi Production — 8 photos. Ajoutez vos préférées à la sélection, puis téléchargez-les.",
+ "allowDownloads": true,
+ "photos": [
+  {
+   "image": "/assets/galerie/post-05.jpg",
+   "label": "Miss 15/17 — @anais.lnvl",
+   "alt": "Élection nationale"
+  },
+  {
+   "image": "/assets/galerie/post-06.jpg",
+   "label": "Miss 15/17 Vendée — @louise.ber85",
+   "alt": "Élection"
+  },
+  {
+   "image": "/assets/galerie/post-40.jpg",
+   "label": "Gala de Twirling — @twirlingpaulx",
+   "alt": "Paulx 2024"
+  },
+  {
+   "image": "/assets/galerie/post-41.jpg",
+   "label": "Gala de Twirling — @twirlingpaulx",
+   "alt": "Paulx 2024"
+  },
+  {
+   "image": "/assets/galerie/post-42.jpg",
+   "label": "Gala de Twirling — @lucy.brd1",
+   "alt": "Paulx 2024"
+  },
+  {
+   "image": "/assets/galerie/post-44.jpg",
+   "label": "Mariage — @clo_grnfchr",
+   "alt": "Reportage"
+  },
+  {
+   "image": "/assets/galerie/post-45.jpg",
+   "label": "Mariage — @clo_grnfchr",
+   "alt": "Reportage"
+  },
+  {
+   "image": "/assets/galerie/post-46.jpg",
+   "label": "Mariage — @clo_grnfchr",
+   "alt": "Reportage"
+  }
+ ]
+}

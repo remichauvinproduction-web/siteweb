@@ -1,0 +1,82 @@
+{
+ "title": "Animaux",
+ "description": "Galerie Animaux de Rémi Production — 15 photos. Ajoutez vos préférées à la sélection, puis téléchargez-les.",
+ "allowDownloads": true,
+ "photos": [
+  {
+   "image": "/assets/galerie/pelican.jpg",
+   "label": "Éclaboussures",
+   "alt": "Pélican, noir et blanc"
+  },
+  {
+   "image": "/assets/galerie/gibbons.jpg",
+   "label": "Tendresse",
+   "alt": "Gibbons sous la cascade"
+  },
+  {
+   "image": "/assets/galerie/flamant.jpg",
+   "label": "Le flamant",
+   "alt": "Portrait dans l'ombre"
+  },
+  {
+   "image": "/assets/galerie/oies-lac.jpg",
+   "label": "Heure dorée",
+   "alt": "Oies et canards au bord du lac"
+  },
+  {
+   "image": "/assets/galerie/oie-sentinelle.jpg",
+   "label": "La sentinelle",
+   "alt": "Contre-jour sur l'eau"
+  },
+  {
+   "image": "/assets/galerie/post-01.jpg",
+   "label": "Perroquet gris du Gabon",
+   "alt": "Zoo de la Boissière du Doré"
+  },
+  {
+   "image": "/assets/galerie/post-08.jpg",
+   "label": "Zoo — @anyssa.ba",
+   "alt": "Zoo de la Boissière du Doré"
+  },
+  {
+   "image": "/assets/galerie/post-09.jpg",
+   "label": "Zoo — @anyssa.ba",
+   "alt": "Zoo de la Boissière du Doré"
+  },
+  {
+   "image": "/assets/galerie/post-10.jpg",
+   "label": "Zoo — @anyssa.ba",
+   "alt": "Zoo de la Boissière du Doré"
+  },
+  {
+   "image": "/assets/galerie/post-11.jpg",
+   "label": "Oiseaux — @anyssa.ba",
+   "alt": "Zoo de la Boissière du Doré"
+  },
+  {
+   "image": "/assets/galerie/post-12.jpg",
+   "label": "Oiseaux — @anyssa.ba",
+   "alt": "Zoo de la Boissière du Doré"
+  },
+  {
+   "image": "/assets/galerie/post-13.jpg",
+   "label": "Oiseaux — @anyssa.ba",
+   "alt": "Zoo de la Boissière du Doré"
+  },
+  {
+   "image": "/assets/galerie/post-14.jpg",
+   "label": "Singes — @anyssa.ba",
+   "alt": "Zoo de la Boissière du Doré"
+  },
+  {
+   "image": "/assets/galerie/post-15.jpg",
+   "label": "Saïmiris — @anyssa.ba",
+   "alt": "Zoo de la Boissière du Doré"
+  },
+  {
+   "image": "/assets/galerie/post-16.jpg",
+   "label": "Volatiles colorés — @anyssa.ba",
+   "alt": "Zoo de la Boissière du Doré"
+  }
+ ]
+}
